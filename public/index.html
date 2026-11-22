@@ -54,41 +54,29 @@ button {
 </div>
 
 <script>
-async function sendMessage() {
-  const input = document.getElementById("message");
-  const chat = document.getElementById("chat");
-  const message = input.value.trim();
 
-  if (!message) return;
+const history = Array.isArray(req.body.history)
+  ? req.body.history.slice(-20)
+  : [];
 
-  chat.innerHTML += "<p>You: " + escapeHTML(message) + "</p>";
-  input.value = "";
+const safeHistory = history
+  .filter(item =>
+    ["user", "assistant"].includes(item.role) &&
+    typeof item.content === "string"
+  )
+  .map(item => ({
+    role: item.role,
+    content: item.content
+  }));
 
-  const loading = document.createElement("p");
-  loading.textContent = "AI: Soch raha hoon...";
-  chat.appendChild(loading);
-
-  try {
-    const response = await fetch("/chat", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({message})
-    });
-
-    const data = await response.json();
-    loading.textContent = "AI: " + (data.reply || "Jawab nahi mila.");
-  } catch (error) {
-    loading.textContent = "AI: Connection error!";
-  }
-  chat.scrollTop = chat.scrollHeight;
-}
-
-function escapeHTML(text) {
-  return text.replace(/[&<>"']/g, c => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#39;"
-  })[c]);
-}
+const response = await client.responses.create({
+  model: "gpt-5.5",
+  instructions: "You are MY HELLO AI. Remember the conversation context provided and reply helpfully in simple language.",
+  input: [
+    ...safeHistory,
+    { role: "user", content: message }
+  ]
+});
 </script>
 </body>
 </html>
