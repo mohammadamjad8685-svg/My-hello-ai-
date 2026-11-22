@@ -26,11 +26,28 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    const response = await client.responses.create({
-      model: "gpt-5.5",
-      instructions: "You are MY HELLO AI. Reply helpfully and simply.",
-      input: message
-    });
+    const history = Array.isArray(req.body.history)
+  ? req.body.history.slice(-20)
+  : [];
+
+const safeHistory = history
+  .filter(item =>
+    ["user", "assistant"].includes(item.role) &&
+    typeof item.content === "string"
+  )
+  .map(item => ({
+    role: item.role,
+    content: item.content
+  }));
+
+const response = await client.responses.create({
+  model: "gpt-5.5",
+  instructions: "You are MY HELLO AI. Remember the conversation context provided and reply helpfully in simple language.",
+  input: [
+    ...safeHistory,
+    { role: "user", content: message }
+  ]
+});
 
     res.json({
       reply: response.output_text
