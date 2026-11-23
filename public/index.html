@@ -183,7 +183,7 @@ async function sendMessage() {
 
     loading.textContent = "AI: " + reply;
 
-    conversationHistory.push(
+  speakReply(reply);  conversationHistory.push(
       { role: "user", content: message },
       { role: "assistant", content: reply }
     );
