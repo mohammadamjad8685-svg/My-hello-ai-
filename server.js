@@ -1,16 +1,13 @@
 
+
 const express = require("express");
 const cors = require("cors");
-const OpenAI = require("openai");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use(express.static("public"));
-const client = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY
-});
 
 app.get("/", (req, res) => {
   res.send("MY HELLO AI is running!");
@@ -18,6 +15,14 @@ app.get("/", (req, res) => {
 
 app.post("/chat", async (req, res) => {
   try {
+    const apiKey = process.env.GEMINI_API_KEY;
+
+    if (!apiKey) {
+      return res.status(500).json({
+        reply: "Gemini API key missing. Please check Render Environment."
+      });
+    }
+
     const message = req.body.message || "";
 
     if (!message.trim()) {
@@ -27,30 +32,65 @@ app.post("/chat", async (req, res) => {
     }
 
     const history = Array.isArray(req.body.history)
-  ? req.body.history.slice(-20)
-  : [];
+      ? req.body.history.slice(-20)
+      : [];
 
-const safeHistory = history
-  .filter(item =>
-    ["user", "assistant"].includes(item.role) &&
-    typeof item.content === "string"
-  )
-  .map(item => ({
-    role: item.role,
-    content: item.content
-  }));
+    const safeHistory = history
+      .filter(item =>
+        ["user", "assistant"].includes(item.role) &&
+        typeof item.content === "string"
+      )
+      .map(item => {
+        const role = item.role === "user" ? "User" : "MY HELLO AI";
+        return role + ": " + item.content;
+      });
 
-const response = await client.responses.create({
-  model: "gpt-5.5",
-  instructions: "You are MY HELLO AI. Remember the conversation context provided and reply helpfully in simple language.",
-  input: [
-    ...safeHistory,
-    { role: "user", content: message }
-  ]
-});
+    const prompt = [
+      "You are MY HELLO AI.",
+      "Reply helpfully and naturally.",
+      "Understand Hindi, Telugu and English.",
+      "Remember the conversation context provided below.",
+      "",
+      "Conversation:",
+      ...safeHistory,
+      "User: " + message,
+      "MY HELLO AI:"
+    ].join("\n");
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/interactions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          model: "gemini-3.8-flash",
+          input: prompt
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Gemini API Error:", data);
+
+      return res.status(500).json({
+        reply: "Gemini AI error. Please check API limits and settings."
+      });
+    }
+
+    const reply = (data.steps || [])
+      .filter(step => step.type === "model_output")
+      .flatMap(step => step.content || [])
+      .filter(item => item.type === "text")
+      .map(item => item.text)
+      .join("\n");
 
     res.json({
-      reply: response.output_text
+      reply: reply || "AI did not return a response."
     });
 
   } catch (error) {
@@ -65,7 +105,7 @@ const response = await client.responses.create({
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("MY HELLO AI started on port " + PORT);
+  console.log("MY HELLO AI Gemini server started on port " + PORT);
 });
 
 
