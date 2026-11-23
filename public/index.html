@@ -80,7 +80,21 @@ Clear Memory
 <script>
 
 const STORAGE_KEY = "my_hello_ai_memory";
+function speakReply(text) {
+  if (!("speechSynthesis" in window)) {
+    alert("Voice reply tumhare browser mein supported nahi hai.");
+    return;
+  }
 
+  window.speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "hi-IN";
+  voice.rate = 1;
+  voice.pitch = 1;
+
+  window.speechSynthesis.speak(voice);
+}
 let conversationHistory = [];
 
 const chat = document.getElementById("chat");
