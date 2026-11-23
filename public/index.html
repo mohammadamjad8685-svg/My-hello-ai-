@@ -61,8 +61,12 @@ button {
 <h1>🤖 MY HELLO AI</h1>
 
 <div id="chat"></div>
-
 <input id="message" placeholder="Apna sawal likho...">
+
+<button id="sendButton" onclick="sendMessage()">
+Send
+</button>
+
 <button id="voiceButton" onclick="startVoice()">
 🎤 Speak
 </button>
@@ -186,7 +190,33 @@ async function sendMessage() {
 
   }
 }
+// Voice input
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
 
+  if (!SpeechRecognition) {
+    alert("Voice input Chrome mein supported nahi hai.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "hi-IN";
+  recognition.interimResults = false;
+
+  recognition.onresult = function(event) {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    alert("Microphone permission check karo.");
+  };
+
+  recognition.start();
+}
 // Enter key support
 input.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
