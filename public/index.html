@@ -123,10 +123,9 @@ function createUserId() {
     }
   );
 }
-
 let userId = localStorage.getItem(USER_KEY);
 
-if (!userId) {
+if (!userId || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
   userId = createUserId();
   localStorage.setItem(USER_KEY, userId);
 }
