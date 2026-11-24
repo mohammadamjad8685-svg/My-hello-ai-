@@ -213,11 +213,24 @@ function showHistory() {
   }
 
   conversationHistory.forEach(item => {
-    displayMessage(item.role, item.content);
+    const p = document.createElement("p");
+
+    const date = item.timestamp
+      ? new Date(item.timestamp).toLocaleString("en-IN")
+      : "Old message";
+
+    p.textContent =
+      date + " | " +
+      (item.role === "user" ? "You: " : "AI: ") +
+      item.content;
+
+    chat.appendChild(p);
   });
 
-  statusText.textContent = "📜 Chat History";
+  chat.scrollTop = chat.scrollHeight;
+  statusText.textContent = "📜 Chat History with Date & Time";
 }
+  
   
 function speakReply(text) {
   if (!("speechSynthesis" in window)) return;
