@@ -19,6 +19,7 @@ function checkUserId(userId) {
     /^[0-9a-f-]{36}$/i.test(userId);
 }
 
+
 async function databaseRequest(path, options = {}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     throw new Error("Supabase environment variables missing");
@@ -30,8 +31,6 @@ async function databaseRequest(path, options = {}) {
     ...options.headers
   };
 
-  // Legacy service_role keys are JWTs.
-  // New sb_secret keys must not be sent as Bearer tokens.
   if (!SUPABASE_KEY.startsWith("sb_secret_")) {
     headers.Authorization = "Bearer " + SUPABASE_KEY;
   }
@@ -40,7 +39,7 @@ async function databaseRequest(path, options = {}) {
     SUPABASE_URL + "/rest/v1/" + path,
     {
       ...options,
-      headers
+      headers: headers
     }
   );
 
@@ -49,35 +48,14 @@ async function databaseRequest(path, options = {}) {
     throw new Error("Supabase error: " + error);
   }
 
-  if (response.status === 204) return null;
-
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
-}
-
-  const response = await fetch(
-    SUPABASE_URL + "/rest/v1/" + path,
-    {
-      ...options,
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY,
-        ...options.headers
-      }
-    }
-  );
-
-  if (!response.ok) {
-    const error = await response.text();
-    throw new Error("Supabase error: " + error);
+  if (response.status === 204) {
+    return null;
   }
 
-  if (response.status === 204) return null;
-
   const text = await response.text();
   return text ? JSON.parse(text) : null;
 }
+
 
 async function loadMemory(userId) {
   const rows = await databaseRequest(
