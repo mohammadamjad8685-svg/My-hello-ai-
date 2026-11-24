@@ -248,10 +248,20 @@ const prompt = [
     }
 
     // Save new conversation permanently
-    history.push(
-      { role: "user", content: message },
-      { role: "assistant", content: reply }
-    );
+    const chatTime = new Date().toISOString();
+
+history.push(
+  {
+    role: "user",
+    content: message,
+    timestamp: chatTime
+  },
+  {
+    role: "assistant",
+    content: reply,
+    timestamp: chatTime
+  }
+);
 
     history = history.slice(-100);
 
