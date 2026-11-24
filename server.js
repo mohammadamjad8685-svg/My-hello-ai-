@@ -256,7 +256,22 @@ app.get("/memory", async (req, res) => {
     res.status(500).json({ error: "Memory loading failed" });
   }
 });
+// LOAD OLD SMART MEMORY
+app.get("/memory", async (req, res) => {
+  try {
+    const userId = req.query.userId;
 
+    if (!checkUserId(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const history = await loadMemory(userId);
+    res.json({ history });
+  } catch (error) {
+    console.error("Memory error:", error.message);
+    res.status(500).json({ error: "Memory loading failed" });
+  }
+});
 // DELETE OLD SMART MEMORY
 app.delete("/memory", async (req, res) => {
   try {
