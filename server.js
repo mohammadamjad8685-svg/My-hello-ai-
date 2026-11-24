@@ -88,7 +88,29 @@ async function saveMemory(userId, history) {
     })
   });
 }
+// ADVANCED SMART MEMORY FUNCTIONS
 
+async function loadSmartMemories(userId) {
+  return await databaseRequest(
+    "smart_memories?select=id,memory_text,category,created_at,updated_at" +
+    "&user_id=eq." + encodeURIComponent(userId) +
+    "&order=updated_at.desc&limit=50"
+  );
+}
+
+async function addSmartMemory(userId, memoryText, category) {
+  return await databaseRequest("smart_memories", {
+    method: "POST",
+    headers: {
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      memory_text: memoryText,
+      category: category || "general"
+    })
+  });
+      }
 async function ownsConversation(conversationId, userId) {
   const rows = await databaseRequest(
     "conversations?select=id&id=eq." +
