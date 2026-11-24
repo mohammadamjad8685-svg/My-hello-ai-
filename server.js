@@ -88,7 +88,8 @@ async function saveMemory(userId, history) {
     })
   });
 }
-// ADVANCED SMART MEMORY FUNCTIONS
+
+ // ADVANCED SMART MEMORY FUNCTIONS
 
 async function loadSmartMemories(userId) {
   return await databaseRequest(
@@ -99,7 +100,19 @@ async function loadSmartMemories(userId) {
 }
 
 async function addSmartMemory(userId, memoryText, category) {
-// CHECK IF MEMORY IS ALREADY SAVED
+  return await databaseRequest("smart_memories", {
+    method: "POST",
+    headers: {
+      Prefer: "return=representation"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      memory_text: memoryText,
+      category: category || "general"
+    })
+  });
+}
+
 async function saveSmartMemorySafely(userId, memoryText, category) {
   if (!memoryText || memoryText.length > 300) {
     return false;
@@ -115,18 +128,8 @@ async function saveSmartMemorySafely(userId, memoryText, category) {
 
   await addSmartMemory(userId, memoryText, category);
   return true;
-}  return await databaseRequest("smart_memories", {
-    method: "POST",
-    headers: {
-      Prefer: "return=representation"
-    },
-    body: JSON.stringify({
-      user_id: userId,
-      memory_text: memoryText,
-      category: category || "general"
-    })
-  });
-      }
+}
+
 async function ownsConversation(conversationId, userId) {
   const rows = await databaseRequest(
     "conversations?select=id&id=eq." +
