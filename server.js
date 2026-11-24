@@ -99,7 +99,23 @@ async function loadSmartMemories(userId) {
 }
 
 async function addSmartMemory(userId, memoryText, category) {
-  return await databaseRequest("smart_memories", {
+// CHECK IF MEMORY IS ALREADY SAVED
+async function saveSmartMemorySafely(userId, memoryText, category) {
+  if (!memoryText || memoryText.length > 300) {
+    return false;
+  }
+
+  const existing = await loadSmartMemories(userId);
+
+  const duplicate = existing.some(item =>
+    item.memory_text.toLowerCase() === memoryText.toLowerCase()
+  );
+
+  if (duplicate) return false;
+
+  await addSmartMemory(userId, memoryText, category);
+  return true;
+}  return await databaseRequest("smart_memories", {
     method: "POST",
     headers: {
       Prefer: "return=representation"
@@ -429,7 +445,19 @@ Reply as MY HELLO AI:
     }
 
     const reply = extractReply(data);
-
+// AUTOMATIC SMART MEMORY SAVE
+if (
+  message.toLowerCase().includes("remember") ||
+  message.toLowerCase().includes("yaad rakhna") ||
+  message.toLowerCase().includes("mujhe pasand hai") ||
+  message.toLowerCase().includes("i like")
+) {
+  await saveSmartMemorySafely(
+    userId,
+    message,
+    "personal"
+  );
+}
     if (!reply) {
       return res.status(500).json({
         reply: "AI se response nahi mila."
