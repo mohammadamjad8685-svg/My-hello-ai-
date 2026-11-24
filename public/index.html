@@ -204,6 +204,21 @@ async function loadMemory() {
   }
 }
 
+function showHistory() {
+  chat.innerHTML = "";
+
+  if (conversationHistory.length === 0) {
+    displayMessage("assistant", "Abhi koi purani chat nahi hai.");
+    return;
+  }
+
+  conversationHistory.forEach(item => {
+    displayMessage(item.role, item.content);
+  });
+
+  statusText.textContent = "📜 Chat History";
+}
+  
 function speakReply(text) {
   if (!("speechSynthesis" in window)) return;
 
