@@ -5,7 +5,7 @@ const cors = require("cors");
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 app.use(express.static("public"));
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || "")
@@ -13,21 +13,25 @@ const SUPABASE_URL = (process.env.SUPABASE_URL || "")
   .replace(/\/+$/, "");
 
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
-function checkUserId(userId) {
-  return typeof userId === "string" &&
-    /^[0-9a-f-]{36}$/i.test(userId);
+const GEMINI_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_URL =
+  "https://generativelanguage.googleapis.com/v1beta/interactions";
+
+function checkUserId(id) {
+  return typeof id === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
-
 
 async function databaseRequest(path, options = {}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
-    throw new Error("Supabase environment variables missing");
+    throw new Error("Supabase settings missing");
   }
 
   const headers = {
     "Content-Type": "application/json",
-    "apikey": SUPABASE_KEY,
+    apikey: SUPABASE_KEY,
     ...options.headers
   };
 
@@ -37,25 +41,18 @@ async function databaseRequest(path, options = {}) {
 
   const response = await fetch(
     SUPABASE_URL + "/rest/v1/" + path,
-    {
-      ...options,
-      headers: headers
-    }
+    { ...options, headers }
   );
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error("Supabase error: " + error);
+    throw new Error("Supabase error: " + await response.text());
   }
 
-  if (response.status === 204) {
-    return null;
-  }
+  if (response.status === 204) return null;
 
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
+  const result = await response.text();
+  return result ? JSON.parse(result) : null;
 }
-
 
 async function loadMemory(userId) {
   const rows = await databaseRequest(
@@ -63,69 +60,68 @@ async function loadMemory(userId) {
     encodeURIComponent(userId) + "&limit=1"
   );
 
-  if (!rows || !rows.length || !rows[0].memory) {
-    return [];
-  }
+  if (!rows?.length || !rows[0].memory) return [];
 
   try {
-    const memory = JSON.parse(rows[0].memory);
-    return Array.isArray(memory) ? memory : [];
+    const data = JSON.parse(rows[0].memory);
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
 async function saveMemory(userId, history) {
-  await databaseRequest(
-    "chat_memory?on_conflict=user_id",
-    {
-      method: "POST",
-      headers: {
-        "Prefer": "resolution=merge-duplicates,return=minimal"
-      },
-      body: JSON.stringify({
-        user_id: userId,
-        memory: JSON.stringify(history),
-        updated_at: new Date().toISOString()
-      })
-    }
-  );
+  await databaseRequest("chat_memory?on_conflict=user_id", {
+    method: "POST",
+    headers: {
+      Prefer: "resolution=merge-duplicates,return=minimal"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      memory: JSON.stringify(history.slice(-100)),
+      updated_at: new Date().toISOString()
+    })
+  });
 }
 
-app.get("/", (req, res) => {
-  res.send("MY HELLO AI is running!");
+function extractReply(data) {
+  return (data.steps || [])
+    .filter(step => step.type === "model_output")
+    .flatMap(step => step.content || [])
+    .filter(item => item.type === "text")
+    .map(item => item.text || "")
+    .join("\n")
+    .trim();
+}
+
+app.get("/health", (req, res) => {
+  res.json({ status: "online", app: "MY HELLO AI" });
 });
 
-// Load saved memory
+// Load chat memory
 app.get("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
 
     if (!checkUserId(userId)) {
-      return res.status(400).json({
-        error: "Invalid user ID"
-      });
+      return res.status(400).json({ error: "Invalid user ID" });
     }
 
     const history = await loadMemory(userId);
-
     res.json({ history });
-
   } catch (error) {
-    console.error("Memory load error:", error.message);
-    res.status(500).json({ error: "Memory load failed" });
+    console.error("Memory error:", error.message);
+    res.status(500).json({ error: "Memory loading failed" });
   }
 });
 
-// Delete saved memory
+// Delete memory
 app.delete("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
 
     if (!checkUserId(userId)) {
-      return res.status(400).json({
-        error: "Invalid user ID"
-      });
+      return res.status(400).json({ error: "Invalid user ID" });
     }
 
     await databaseRequest(
@@ -134,44 +130,44 @@ app.delete("/memory", async (req, res) => {
     );
 
     res.json({ success: true });
-
   } catch (error) {
-    console.error("Memory delete error:", error.message);
-    res.status(500).json({ error: "Memory delete failed" });
+    console.error("Delete error:", error.message);
+    res.status(500).json({ error: "Memory deletion failed" });
   }
 });
 
-// AI chat with permanent memory
+// Main AI chat
 app.post("/chat", async (req, res) => {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
-    const userId = req.body.userId;
-    const message = req.body.message || "";
-
-    if (!apiKey) {
+    if (!GEMINI_API_KEY) {
       return res.status(500).json({
-        reply: "Gemini API key missing."
+        reply: "Gemini API key missing. Check Render settings."
       });
     }
+
+    const userId = req.body.userId;
+    const message = typeof req.body.message === "string"
+      ? req.body.message.trim()
+      : "";
+
+    const webSearch = req.body.webSearch === true;
 
     if (!checkUserId(userId)) {
       return res.status(400).json({
-        reply: "User ID missing or invalid."
+        reply: "User ID invalid."
       });
     }
 
-    if (!message.trim()) {
+    if (!message || message.length > 6000) {
       return res.status(400).json({
-        reply: "Please type a message."
+        reply: "Message empty hai ya bahut lamba hai."
       });
     }
 
-    // Load permanent database memory
     let history = await loadMemory(userId);
 
-    // Use browser history if database is empty
-    if (history.length === 0 &&
-        Array.isArray(req.body.history)) {
+    // Browser history is a fallback only
+    if (!history.length && Array.isArray(req.body.history)) {
       history = req.body.history;
     }
 
@@ -181,96 +177,97 @@ app.post("/chat", async (req, res) => {
         ["user", "assistant"].includes(item.role) &&
         typeof item.content === "string"
       )
-      .slice(-100);
+      .slice(-30);
 
-    const safeHistory = history.slice(-30).map(item => {
-      const role = item.role === "user"
-        ? "User"
-        : "MY HELLO AI";
+    const previousChat = history.map(item =>
+      (item.role === "user" ? "User: " : "MY HELLO AI: ") +
+      item.content
+    ).join("\n");
 
-      return role + ": " + item.content;
+    const prompt = `
+You are MY HELLO AI, a helpful personal AI assistant.
+
+IDENTITY:
+- Your creator is Amjad.
+- If asked who created MY HELLO AI, answer that Amjad created this application.
+- Gemini is the AI model powering this application.
+- Never claim that Google created this application.
+
+BEHAVIOUR:
+- Understand Hindi, Hinglish, Telugu and English.
+- Reply naturally and clearly.
+- Be helpful, accurate and friendly.
+- Do not invent facts or memories.
+- Use previous conversation when relevant.
+- If you are uncertain, say so.
+- If web search is enabled, use current search information where useful.
+- Clearly distinguish current information from older knowledge.
+
+PREVIOUS CONVERSATION:
+${previousChat}
+
+CURRENT USER MESSAGE:
+${message}
+
+Reply as MY HELLO AI:
+`;
+
+    const requestBody = {
+      model: GEMINI_MODEL,
+      input: prompt
+    };
+
+    // Google Search grounding
+    if (webSearch) {
+      requestBody.tools = [
+        { type: "google_search" }
+      ];
+    }
+
+    const response = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
+      body: JSON.stringify(requestBody)
     });
-
-const prompt = [
-  "You are MY HELLO AI.",
-  "Your creator is Amjad.",
-  "Amjad created this MY HELLO AI application and gave it its name.",
-  "Google provides the Gemini AI model used by this application; Google engineers did not create MY HELLO AI.",
-  "If someone asks who created you, clearly answer: My creator is Amjad.",
-  "Never claim that a Google engineer created MY HELLO AI.",
-  "Reply helpfully and naturally.",
-  "Understand Hindi, Telugu and English.",
-  "Use the saved conversation to remember useful details.",
-  "Do not invent memories.",
-  "",
-  "Previous conversation:",
-  ...safeHistory,
-  "User: " + message,
-  "MY HELLO AI:"
-].join("\n");
-    
-
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/interactions",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey
-        },
-        body: JSON.stringify({
-          model: "gemini-3.5-flash-lite",
-          input: prompt
-        })
-      }
-    );
 
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Gemini API Error:", data);
+      console.error("Gemini error:", data);
       return res.status(500).json({
-        reply: "Gemini AI error. Check API settings."
+        reply: "Gemini API error. Render logs check karo."
       });
     }
 
-    const reply = (data.steps || [])
-      .filter(step => step.type === "model_output")
-      .flatMap(step => step.content || [])
-      .filter(item => item.type === "text")
-      .map(item => item.text)
-      .join("\n");
+    const reply = extractReply(data);
 
     if (!reply) {
       return res.status(500).json({
-        reply: "AI did not return a response."
+        reply: "AI se response nahi mila."
       });
     }
 
-    // Save new conversation permanently
-    const chatTime = new Date().toISOString();
+    const timestamp = new Date().toISOString();
 
-history.push(
-  {
-    role: "user",
-    content: message,
-    timestamp: chatTime
-  },
-  {
-    role: "assistant",
-    content: reply,
-    timestamp: chatTime
-  }
-);
+    history.push(
+      { role: "user", content: message, timestamp },
+      { role: "assistant", content: reply, timestamp }
+    );
 
     history = history.slice(-100);
 
     await saveMemory(userId, history);
 
-    res.json({ reply });
+    res.json({
+      reply,
+      webSearchUsed: webSearch
+    });
 
   } catch (error) {
-    console.error("AI Error:", error.message);
+    console.error("Chat error:", error.message);
 
     res.status(500).json({
       reply: "Sorry, AI se connection nahi ho paya."
@@ -281,7 +278,5 @@ history.push(
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(
-    "MY HELLO AI Smart Memory server started on port " + PORT
-  );
+  console.log("MY HELLO AI Advanced server running on " + PORT);
 });
