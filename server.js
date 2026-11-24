@@ -380,7 +380,14 @@ app.post("/chat", async (req, res) => {
         )
         .slice(-30);
     }
+// LOAD ADVANCED SMART MEMORIES
+const smartMemories = await loadSmartMemories(userId);
 
+const memoryContext = smartMemories.length
+  ? smartMemories.map(item =>
+      "- " + item.category + ": " + item.memory_text
+    ).join("\n")
+  : "No saved memories yet.";
     const previousChat = history.map(item =>
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
       item.content
