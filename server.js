@@ -24,6 +24,11 @@ function checkUserId(id) {
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
 
+function checkConversationId(id) {
+  return typeof id === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
+}
+
 async function databaseRequest(path, options = {}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
     throw new Error("Supabase settings missing");
@@ -84,6 +89,17 @@ async function saveMemory(userId, history) {
   });
 }
 
+async function ownsConversation(conversationId, userId) {
+  const rows = await databaseRequest(
+    "conversations?select=id&id=eq." +
+    encodeURIComponent(conversationId) +
+    "&user_id=eq." + encodeURIComponent(userId) +
+    "&limit=1"
+  );
+
+  return rows.length > 0;
+}
+
 function extractReply(data) {
   return (data.steps || [])
     .filter(step => step.type === "model_output")
@@ -98,7 +114,111 @@ app.get("/health", (req, res) => {
   res.json({ status: "online", app: "MY HELLO AI" });
 });
 
-// Load chat memory
+// CREATE NEW CONVERSATION
+app.post("/conversations", async (req, res) => {
+  try {
+    const userId = req.body.userId;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const rows = await databaseRequest("conversations", {
+      method: "POST",
+      headers: {
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        user_id: userId,
+        title: "New Chat"
+      })
+    });
+
+    res.json({ conversation: rows[0] });
+  } catch (error) {
+    console.error("Create conversation error:", error.message);
+    res.status(500).json({ error: "Could not create conversation" });
+  }
+});
+
+// LIST CONVERSATIONS
+app.get("/conversations", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const rows = await databaseRequest(
+      "conversations?select=id,title,created_at,updated_at" +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&order=updated_at.desc"
+    );
+
+    res.json({ conversations: rows });
+  } catch (error) {
+    console.error("List conversations error:", error.message);
+    res.status(500).json({ error: "Could not load conversations" });
+  }
+});
+
+// LOAD ONE CONVERSATION'S MESSAGES
+app.get("/conversations/:id/messages", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const conversationId = req.params.id;
+
+    if (!checkUserId(userId) || !checkConversationId(conversationId)) {
+      return res.status(400).json({ error: "Invalid ID" });
+    }
+
+    if (!await ownsConversation(conversationId, userId)) {
+      return res.status(404).json({ error: "Conversation not found" });
+    }
+
+    const messages = await databaseRequest(
+      "conversation_messages?select=id,role,content,created_at" +
+      "&conversation_id=eq." + encodeURIComponent(conversationId) +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&order=created_at.asc"
+    );
+
+    res.json({ messages });
+  } catch (error) {
+    console.error("Load messages error:", error.message);
+    res.status(500).json({ error: "Could not load messages" });
+  }
+});
+
+// DELETE ONE CONVERSATION
+app.delete("/conversations/:id", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const conversationId = req.params.id;
+
+    if (!checkUserId(userId) || !checkConversationId(conversationId)) {
+      return res.status(400).json({ error: "Invalid ID" });
+    }
+
+    if (!await ownsConversation(conversationId, userId)) {
+      return res.status(404).json({ error: "Conversation not found" });
+    }
+
+    await databaseRequest(
+      "conversations?id=eq." + encodeURIComponent(conversationId) +
+      "&user_id=eq." + encodeURIComponent(userId),
+      { method: "DELETE" }
+    );
+
+    res.json({ success: true });
+  } catch (error) {
+    console.error("Delete conversation error:", error.message);
+    res.status(500).json({ error: "Could not delete conversation" });
+  }
+});
+
+// LOAD OLD SMART MEMORY
 app.get("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -115,7 +235,7 @@ app.get("/memory", async (req, res) => {
   }
 });
 
-// Delete memory
+// DELETE OLD SMART MEMORY
 app.delete("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -136,7 +256,7 @@ app.delete("/memory", async (req, res) => {
   }
 });
 
-// Main AI chat
+// MAIN AI CHAT
 app.post("/chat", async (req, res) => {
   try {
     if (!GEMINI_API_KEY) {
@@ -151,11 +271,10 @@ app.post("/chat", async (req, res) => {
       : "";
 
     const webSearch = req.body.webSearch === true;
+    const conversationId = req.body.conversationId || null;
 
     if (!checkUserId(userId)) {
-      return res.status(400).json({
-        reply: "User ID invalid."
-      });
+      return res.status(400).json({ reply: "User ID invalid." });
     }
 
     if (!message || message.length > 6000) {
@@ -164,20 +283,50 @@ app.post("/chat", async (req, res) => {
       });
     }
 
-    let history = await loadMemory(userId);
+    let history = [];
 
-    // Browser history is a fallback only
-    if (!history.length && Array.isArray(req.body.history)) {
-      history = req.body.history;
+    // Separate history for each conversation
+    if (conversationId) {
+      if (!checkConversationId(conversationId)) {
+        return res.status(400).json({
+          reply: "Conversation ID invalid."
+        });
+      }
+
+      if (!await ownsConversation(conversationId, userId)) {
+        return res.status(404).json({
+          reply: "Conversation not found."
+        });
+      }
+
+      const messages = await databaseRequest(
+        "conversation_messages?select=role,content,created_at" +
+        "&conversation_id=eq." + encodeURIComponent(conversationId) +
+        "&user_id=eq." + encodeURIComponent(userId) +
+        "&order=created_at.asc"
+      );
+
+      history = messages.map(item => ({
+        role: item.role,
+        content: item.content
+      })).slice(-30);
+
+    } else {
+      // Old chat memory remains supported
+      history = await loadMemory(userId);
+
+      if (!history.length && Array.isArray(req.body.history)) {
+        history = req.body.history;
+      }
+
+      history = history
+        .filter(item =>
+          item &&
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        )
+        .slice(-30);
     }
-
-    history = history
-      .filter(item =>
-        item &&
-        ["user", "assistant"].includes(item.role) &&
-        typeof item.content === "string"
-      )
-      .slice(-30);
 
     const previousChat = history.map(item =>
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
@@ -199,9 +348,7 @@ BEHAVIOUR:
 - Be helpful, accurate and friendly.
 - Do not invent facts or memories.
 - Use previous conversation when relevant.
-- If you are uncertain, say so.
-- If web search is enabled, use current search information where useful.
-- Clearly distinguish current information from older knowledge.
+- If uncertain, say so.
 
 PREVIOUS CONVERSATION:
 ${previousChat}
@@ -217,11 +364,8 @@ Reply as MY HELLO AI:
       input: prompt
     };
 
-    // Google Search grounding
     if (webSearch) {
-      requestBody.tools = [
-        { type: "google_search" }
-      ];
+      requestBody.tools = [{ type: "google_search" }];
     }
 
     const response = await fetch(GEMINI_URL, {
@@ -252,18 +396,58 @@ Reply as MY HELLO AI:
 
     const timestamp = new Date().toISOString();
 
-    history.push(
-      { role: "user", content: message, timestamp },
-      { role: "assistant", content: reply, timestamp }
-    );
+    if (conversationId) {
+      // Save messages in this conversation only
+      await databaseRequest("conversation_messages", {
+        method: "POST",
+        headers: {
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify([
+          {
+            conversation_id: conversationId,
+            user_id: userId,
+            role: "user",
+            content: message
+          },
+          {
+            conversation_id: conversationId,
+            user_id: userId,
+            role: "assistant",
+            content: reply
+          }
+        ])
+      });
 
-    history = history.slice(-100);
+      // Update title and last activity
+      const title = message.slice(0, 45);
 
-    await saveMemory(userId, history);
+      await databaseRequest(
+        "conversations?id=eq." + encodeURIComponent(conversationId) +
+        "&user_id=eq." + encodeURIComponent(userId),
+        {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            title,
+            updated_at: timestamp
+          })
+        }
+      );
+
+    } else {
+      // Preserve old Smart Memory behaviour
+      history.push(
+        { role: "user", content: message, timestamp },
+        { role: "assistant", content: reply, timestamp }
+      );
+
+      await saveMemory(userId, history.slice(-100));
+    }
 
     res.json({
       reply,
-      webSearchUsed: webSearch
+      webSearchUsed: false
     });
 
   } catch (error) {
