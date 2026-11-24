@@ -7,9 +7,7 @@
 <title>MY HELLO AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   font-family: Arial, sans-serif;
@@ -45,7 +43,6 @@ h1 {
   border: 1px solid #29334b;
   border-radius: 16px;
   overflow-wrap: anywhere;
-  color: #f8fafc;
 }
 
 input {
@@ -59,9 +56,7 @@ input {
   font-size: 15px;
 }
 
-input::placeholder {
-  color: #a1a1aa;
-}
+input::placeholder { color: #a1a1aa; }
 
 button {
   padding: 13px 17px;
@@ -73,17 +68,19 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.5;
-}
+button:disabled { opacity: 0.5; }
 
 #clearMemory {
   width: 100%;
   margin-top: 14px;
   background: #7f1d35;
 }
-</style>
 
+#status {
+  color: #a1a1aa;
+  font-size: 13px;
+}
+</style>
 </head>
 
 <body>
@@ -91,16 +88,15 @@ button:disabled {
 
 <h1>🤖 MY HELLO AI</h1>
 
+<p id="status">Memory loading...</p>
+
 <div id="chat"></div>
+
 <input id="message" placeholder="Apna sawal likho...">
 
-<button id="sendButton" onclick="sendMessage()">
-Send
-</button>
+<button id="sendButton" onclick="sendMessage()">Send</button>
 
-<button id="voiceButton" onclick="startVoice()">
-🎤 Speak
-</button>
+<button onclick="startVoice()">🎤 Speak</button>
 
 <button id="clearMemory" onclick="clearMemory()">
 Clear Memory
@@ -109,46 +105,39 @@ Clear Memory
 </div>
 
 <script>
-
 const STORAGE_KEY = "my_hello_ai_memory";
-function speakReply(text) {
-  if (!("speechSynthesis" in window)) {
-    alert("Voice reply tumhare browser mein supported nahi hai.");
-    return;
+const USER_KEY = "my_hello_ai_user_id";
+
+// Create unique browser user ID
+function createUserId() {
+  if (window.crypto && crypto.randomUUID) {
+    return crypto.randomUUID();
   }
 
-  window.speechSynthesis.cancel();
-
-  const voice = new SpeechSynthesisUtterance(text);
-  voice.lang = "hi-IN";
-  voice.rate = 1;
-  voice.pitch = 1;
-
-  window.speechSynthesis.speak(voice);
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+    /[xy]/g,
+    function(c) {
+      const r = Math.random() * 16 | 0;
+      const v = c === "x" ? r : (r & 3 | 8);
+      return v.toString(16);
+    }
+  );
 }
+
+let userId = localStorage.getItem(USER_KEY);
+
+if (!userId) {
+  userId = createUserId();
+  localStorage.setItem(USER_KEY, userId);
+}
+
 let conversationHistory = [];
 
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("sendButton");
+const statusText = document.getElementById("status");
 
-// Load saved memory
-try {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  const parsed = saved ? JSON.parse(saved) : [];
-
-  if (Array.isArray(parsed)) {
-    conversationHistory = parsed.filter(item =>
-      item &&
-      ["user", "assistant"].includes(item.role) &&
-      typeof item.content === "string"
-    ).slice(-100);
-  }
-} catch (error) {
-  conversationHistory = [];
-}
-
-// Show saved messages
 function displayMessage(role, content) {
   const p = document.createElement("p");
 
@@ -159,29 +148,76 @@ function displayMessage(role, content) {
   chat.scrollTop = chat.scrollHeight;
 }
 
-if (conversationHistory.length > 0) {
-  conversationHistory.forEach(item => {
-    displayMessage(item.role, item.content);
-  });
-} else {
-  displayMessage("assistant", "Namaste! Main MY HELLO AI hoon.");
-}
-
-// Save memory
-function saveMemory() {
+function saveLocalMemory() {
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify(conversationHistory.slice(-100))
     );
   } catch (error) {
-    console.error("Memory save error:", error);
+    console.error("Local memory error:", error);
   }
+}
+
+// Load memory from Supabase through server
+async function loadMemory() {
+  try {
+    const response = await fetch(
+      "/memory?userId=" + encodeURIComponent(userId)
+    );
+
+    if (!response.ok) {
+      throw new Error("Memory loading failed");
+    }
+
+    const data = await response.json();
+
+    if (Array.isArray(data.history) && data.history.length > 0) {
+      conversationHistory = data.history;
+      saveLocalMemory();
+    }
+
+    chat.innerHTML = "";
+
+    if (conversationHistory.length > 0) {
+      conversationHistory.forEach(item => {
+        displayMessage(item.role, item.content);
+      });
+    } else {
+      displayMessage(
+        "assistant",
+        "Namaste! Main MY HELLO AI hoon."
+      );
+    }
+
+    statusText.textContent = "🧠 Smart Memory Connected";
+
+  } catch (error) {
+    statusText.textContent = "Memory connection error.";
+
+    chat.innerHTML = "";
+    displayMessage(
+      "assistant",
+      "Memory load nahi hui. Internet aur server check karo."
+    );
+  }
+}
+
+function speakReply(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  window.speechSynthesis.cancel();
+
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "hi-IN";
+  voice.rate = 1;
+  voice.pitch = 1;
+
+  window.speechSynthesis.speak(voice);
 }
 
 // Send message
 async function sendMessage() {
-
   const message = input.value.trim();
 
   if (!message || sendButton.disabled) return;
@@ -196,45 +232,49 @@ async function sendMessage() {
   chat.appendChild(loading);
 
   try {
-
     const response = await fetch("/chat", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message,
+        userId: userId,
+        message: message,
         history: conversationHistory.slice(-20)
       })
     });
 
     const data = await response.json();
 
+    if (!response.ok) {
+      throw new Error(data.reply || "AI connection error");
+    }
+
     const reply = data.reply || "Jawab nahi mila.";
 
     loading.textContent = "AI: " + reply;
 
-  speakReply(reply);  conversationHistory.push(
+    conversationHistory.push(
       { role: "user", content: message },
       { role: "assistant", content: reply }
     );
 
     conversationHistory = conversationHistory.slice(-100);
 
-    saveMemory();
+    saveLocalMemory();
+    statusText.textContent = "🧠 Memory saved";
+
+    speakReply(reply);
 
   } catch (error) {
-
-    loading.textContent =
-      "AI: Connection error! Dobara try karo.";
-
+    loading.textContent = "AI: " + error.message;
+    statusText.textContent = "Connection error.";
   } finally {
-
     sendButton.disabled = false;
     chat.scrollTop = chat.scrollHeight;
-
   }
 }
+
 // Voice input
 function startVoice() {
   const SpeechRecognition =
@@ -262,31 +302,50 @@ function startVoice() {
 
   recognition.start();
 }
-// Enter key support
+
+// Enter key
 input.addEventListener("keydown", function(event) {
   if (event.key === "Enter") {
     sendMessage();
   }
 });
 
-// Clear saved memory
-function clearMemory() {
-
-  if (!confirm("Kya aap purani chat aur memory clear karna chahte hain?")) {
+// Clear local and online memory
+async function clearMemory() {
+  if (!confirm("Kya aap purani chat aur online memory delete karna chahte hain?")) {
     return;
   }
 
-  conversationHistory = [];
+  try {
+    const response = await fetch(
+      "/memory?userId=" + encodeURIComponent(userId),
+      { method: "DELETE" }
+    );
 
-  localStorage.removeItem(STORAGE_KEY);
+    if (!response.ok) {
+      throw new Error("Memory delete nahi hui.");
+    }
 
-  chat.innerHTML = "";
+    conversationHistory = [];
+    localStorage.removeItem(STORAGE_KEY);
 
-  displayMessage("assistant", "Namaste! Main MY HELLO AI hoon. Nayi chat shuru karein!");
+    chat.innerHTML = "";
 
+    displayMessage(
+      "assistant",
+      "Namaste! Main MY HELLO AI hoon. Nayi chat shuru karein!"
+    );
+
+    statusText.textContent = "Memory cleared.";
+
+  } catch (error) {
+    alert(error.message);
+  }
 }
+
+// Start application
+loadMemory();
 
 </script>
 </body>
 </html>
-
