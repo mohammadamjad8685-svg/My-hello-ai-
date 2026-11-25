@@ -1,5 +1,5 @@
 FROM searxng/searxng:latest
 
-COPY settings.yml /etc/searxng/settings.yml
+COPY public/settings.yml /etc/searxng/settings.yml
 
 EXPOSE 8080
