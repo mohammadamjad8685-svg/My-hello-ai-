@@ -419,7 +419,7 @@ let searchContext = "Web search not requested.";
 if (webSearch) {
   try {
     const results = await searchMyHello(message);
-
+console.log("MY HELLO SEARCH results found:", results.length);
     searchContext = results.length
       ? results.map((item, index) =>
           `${index + 1}. ${item.title}\n${item.url}\n${item.content}`
