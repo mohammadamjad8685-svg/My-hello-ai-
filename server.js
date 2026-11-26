@@ -18,41 +18,114 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
+
 const SEARCH_URL = "https://my-hello-search.onrender.com";
+
+// ---------------- SEARCH HELPERS ----------------
+
+function wait(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, {
+      ...options,
+      signal: controller.signal
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 async function searchMyHello(query) {
   const url = SEARCH_URL + "/search?q=" +
     encodeURIComponent(query) + "&format=json";
 
-  const response = await fetch(url, {
-    headers: {
-      "Accept": "application/json"
+  let lastError;
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      console.log("MY HELLO SEARCH attempt:", attempt);
+
+      const response = await fetchWithTimeout(url, {
+        headers: {
+          "Accept": "application/json",
+          "User-Agent": "MY-HELLO-AI/1.0"
+        }
+      });
+
+      console.log("SEARCH HTTP STATUS:", response.status);
+
+      if (!response.ok) {
+        const errorText = await response.text();
+
+        throw new Error(
+          "Search server returned " + response.status +
+          ": " + errorText.slice(0, 200)
+        );
+      }
+
+      const contentType = response.headers.get("content-type") || "";
+
+      if (!contentType.includes("application/json")) {
+        const text = await response.text();
+        throw new Error(
+          "Search response is not JSON: " + text.slice(0, 200)
+        );
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data.results)) {
+        throw new Error("Search results array missing");
+      }
+
+      const seen = new Set();
+
+      return data.results
+        .filter(item => {
+          if (!item || !item.title || !item.url) return false;
+
+          try {
+            const parsed = new URL(item.url);
+
+            if (!["http:", "https:"].includes(parsed.protocol)) {
+              return false;
+            }
+
+            if (seen.has(parsed.href)) return false;
+
+            seen.add(parsed.href);
+            return true;
+          } catch {
+            return false;
+          }
+        })
+        .slice(0, 5)
+        .map(item => ({
+          title: String(item.title).slice(0, 300),
+          url: String(item.url).slice(0, 1000),
+          content: String(item.content || "").slice(0, 1000)
+        }));
+
+    } catch (error) {
+      lastError = error;
+      console.error("SEARCH ATTEMPT ERROR:", error.message);
+
+      if (attempt < 3) {
+        await wait(attempt * 1500);
+      }
     }
-  });
-
-  console.log("SEARCH HTTP STATUS:", response.status);
-  console.log("SEARCH CONTENT TYPE:", response.headers.get("content-type"));
-
-  const text = await response.text();
-
-  let data;
-
-  try {
-    data = JSON.parse(text);
-  } catch {
-    console.log("SEARCH RESPONSE:", text.slice(0, 500));
-    throw new Error("Search response is not valid JSON");
   }
 
-  console.log("SEARCH JSON KEYS:", Object.keys(data));
-  console.log("SEARCH RAW RESULTS:", data.results?.length ?? "missing");
-
-  return (data.results || []).slice(0, 5).map(item => ({
-    title: item.title || "",
-    url: item.url || "",
-    content: item.content || ""
-  }));
+  throw lastError || new Error("Search failed");
 }
+
+// ---------------- ID VALIDATION ----------------
 
 function checkUserId(id) {
   return typeof id === "string" &&
@@ -63,6 +136,8 @@ function checkConversationId(id) {
   return typeof id === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 }
+
+// ---------------- SUPABASE ----------------
 
 async function databaseRequest(path, options = {}) {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -94,6 +169,8 @@ async function databaseRequest(path, options = {}) {
   return result ? JSON.parse(result) : null;
 }
 
+// ---------------- OLD MEMORY ----------------
+
 async function loadMemory(userId) {
   const rows = await databaseRequest(
     "chat_memory?select=memory&user_id=eq." +
@@ -124,7 +201,7 @@ async function saveMemory(userId, history) {
   });
 }
 
- // ADVANCED SMART MEMORY FUNCTIONS
+// ---------------- SMART MEMORY ----------------
 
 async function loadSmartMemories(userId) {
   return await databaseRequest(
@@ -149,9 +226,7 @@ async function addSmartMemory(userId, memoryText, category) {
 }
 
 async function saveSmartMemorySafely(userId, memoryText, category) {
-  if (!memoryText || memoryText.length > 300) {
-    return false;
-  }
+  if (!memoryText || memoryText.length > 300) return false;
 
   const existing = await loadSmartMemories(userId);
 
@@ -164,6 +239,8 @@ async function saveSmartMemorySafely(userId, memoryText, category) {
   await addSmartMemory(userId, memoryText, category);
   return true;
 }
+
+// ---------------- CONVERSATION HELPERS ----------------
 
 async function ownsConversation(conversationId, userId) {
   const rows = await databaseRequest(
@@ -186,11 +263,17 @@ function extractReply(data) {
     .trim();
 }
 
+// ---------------- HEALTH ----------------
+
 app.get("/health", (req, res) => {
-  res.json({ status: "online", app: "MY HELLO AI" });
+  res.json({
+    status: "online",
+    app: "MY HELLO AI"
+  });
 });
 
-// CREATE NEW CONVERSATION
+// ---------------- CREATE CONVERSATION ----------------
+
 app.post("/conversations", async (req, res) => {
   try {
     const userId = req.body.userId;
@@ -211,13 +294,17 @@ app.post("/conversations", async (req, res) => {
     });
 
     res.json({ conversation: rows[0] });
+
   } catch (error) {
     console.error("Create conversation error:", error.message);
-    res.status(500).json({ error: "Could not create conversation" });
+    res.status(500).json({
+      error: "Could not create conversation"
+    });
   }
 });
 
-// LIST CONVERSATIONS
+// ---------------- LIST CONVERSATIONS ----------------
+
 app.get("/conversations", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -233,13 +320,17 @@ app.get("/conversations", async (req, res) => {
     );
 
     res.json({ conversations: rows });
+
   } catch (error) {
     console.error("List conversations error:", error.message);
-    res.status(500).json({ error: "Could not load conversations" });
+    res.status(500).json({
+      error: "Could not load conversations"
+    });
   }
 });
 
-// LOAD ONE CONVERSATION'S MESSAGES
+// ---------------- LOAD MESSAGES ----------------
+
 app.get("/conversations/:id/messages", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -250,7 +341,9 @@ app.get("/conversations/:id/messages", async (req, res) => {
     }
 
     if (!await ownsConversation(conversationId, userId)) {
-      return res.status(404).json({ error: "Conversation not found" });
+      return res.status(404).json({
+        error: "Conversation not found"
+      });
     }
 
     const messages = await databaseRequest(
@@ -261,13 +354,17 @@ app.get("/conversations/:id/messages", async (req, res) => {
     );
 
     res.json({ messages });
+
   } catch (error) {
     console.error("Load messages error:", error.message);
-    res.status(500).json({ error: "Could not load messages" });
+    res.status(500).json({
+      error: "Could not load messages"
+    });
   }
 });
 
-// DELETE ONE CONVERSATION
+// ---------------- DELETE CONVERSATION ----------------
+
 app.delete("/conversations/:id", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -278,7 +375,9 @@ app.delete("/conversations/:id", async (req, res) => {
     }
 
     if (!await ownsConversation(conversationId, userId)) {
-      return res.status(404).json({ error: "Conversation not found" });
+      return res.status(404).json({
+        error: "Conversation not found"
+      });
     }
 
     await databaseRequest(
@@ -288,13 +387,17 @@ app.delete("/conversations/:id", async (req, res) => {
     );
 
     res.json({ success: true });
+
   } catch (error) {
     console.error("Delete conversation error:", error.message);
-    res.status(500).json({ error: "Could not delete conversation" });
+    res.status(500).json({
+      error: "Could not delete conversation"
+    });
   }
 });
 
-// LOAD OLD SMART MEMORY
+// ---------------- LOAD OLD MEMORY ----------------
+
 app.get("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -305,28 +408,17 @@ app.get("/memory", async (req, res) => {
 
     const history = await loadMemory(userId);
     res.json({ history });
+
   } catch (error) {
     console.error("Memory error:", error.message);
-    res.status(500).json({ error: "Memory loading failed" });
+    res.status(500).json({
+      error: "Memory loading failed"
+    });
   }
 });
-// LOAD OLD SMART MEMORY
-app.get("/memory", async (req, res) => {
-  try {
-    const userId = req.query.userId;
 
-    if (!checkUserId(userId)) {
-      return res.status(400).json({ error: "Invalid user ID" });
-    }
+// ---------------- DELETE OLD MEMORY ----------------
 
-    const history = await loadMemory(userId);
-    res.json({ history });
-  } catch (error) {
-    console.error("Memory error:", error.message);
-    res.status(500).json({ error: "Memory loading failed" });
-  }
-});
-// DELETE OLD SMART MEMORY
 app.delete("/memory", async (req, res) => {
   try {
     const userId = req.query.userId;
@@ -341,13 +433,17 @@ app.delete("/memory", async (req, res) => {
     );
 
     res.json({ success: true });
+
   } catch (error) {
-    console.error("Delete error:", error.message);
-    res.status(500).json({ error: "Memory deletion failed" });
+    console.error("Delete memory error:", error.message);
+    res.status(500).json({
+      error: "Memory deletion failed"
+    });
   }
 });
 
-// MAIN AI CHAT
+// ---------------- MAIN AI CHAT ----------------
+
 app.post("/chat", async (req, res) => {
   try {
     if (!GEMINI_API_KEY) {
@@ -357,6 +453,7 @@ app.post("/chat", async (req, res) => {
     }
 
     const userId = req.body.userId;
+
     const message = typeof req.body.message === "string"
       ? req.body.message.trim()
       : "";
@@ -365,7 +462,9 @@ app.post("/chat", async (req, res) => {
     const conversationId = req.body.conversationId || null;
 
     if (!checkUserId(userId)) {
-      return res.status(400).json({ reply: "User ID invalid." });
+      return res.status(400).json({
+        reply: "User ID invalid."
+      });
     }
 
     if (!message || message.length > 6000) {
@@ -376,7 +475,7 @@ app.post("/chat", async (req, res) => {
 
     let history = [];
 
-    // Separate history for each conversation
+    // Load conversation history
     if (conversationId) {
       if (!checkConversationId(conversationId)) {
         return res.status(400).json({
@@ -403,7 +502,6 @@ app.post("/chat", async (req, res) => {
       })).slice(-30);
 
     } else {
-      // Old chat memory remains supported
       history = await loadMemory(userId);
 
       if (!history.length && Array.isArray(req.body.history)) {
@@ -418,44 +516,80 @@ app.post("/chat", async (req, res) => {
         )
         .slice(-30);
     }
-// LOAD ADVANCED SMART MEMORIES
-const smartMemories = await loadSmartMemories(userId);
 
-const memoryContext = smartMemories.length
-  ? smartMemories.map(item =>
-      "- " + item.category + ": " + item.memory_text
-    ).join("\n")
-  : "No saved memories yet.";
+    // Load saved memories
+    const smartMemories = await loadSmartMemories(userId);
+
+    const memoryContext = smartMemories.length
+      ? smartMemories.map(item =>
+          "- " + item.category + ": " + item.memory_text
+        ).join("\n")
+      : "No saved memories yet.";
+
     const previousChat = history.map(item =>
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
       item.content
     ).join("\n");
-let searchContext = "Web search not requested.";
 
-if (webSearch) {
-  try {
-    const results = await searchMyHello(message);
-console.log("MY HELLO SEARCH results found:", results.length);
-    searchContext = results.length
-      ? results.map((item, index) =>
-          `${index + 1}. ${item.title}\n${item.url}\n${item.content}`
-        ).join("\n\n")
-      : "No search results found.";
-  } catch (error) {
-    console.error("MY HELLO SEARCH error:", error.message);
-    searchContext = "Web search is currently unavailable.";
-  }
-}
-    const prompt = `
+    // Perform internet search if enabled
+    let searchResults = [];
+    let searchError = null;
+
+    if (webSearch) {
+      try {
+        searchResults = await searchMyHello(message);
+        console.log(
+          "MY HELLO SEARCH results found:",
+          searchResults.length
+        );
+      } catch (error) {
+        searchError = error.message;
+        console.error("MY HELLO SEARCH error:", searchError);
+      }
+    }
+
+    let reply = "";
+
+    // Do not invent information when search fails
+    if (webSearch && searchResults.length === 0) {
+      reply = searchError
+        ? "Maaf kijiye, MY HELLO SEARCH abhi connect nahi ho pa raha. Search service ne error diya. Thodi der baad dobara try karein."
+        : "Is query ke liye MY HELLO SEARCH ko koi usable result nahi mila. Aap doosre keywords se search karke dekhein.";
+    } else {
+      let searchContext = "Web search was not requested.";
+
+      if (webSearch) {
+        searchContext = searchResults.map((item, index) =>
+          `${index + 1}. TITLE: ${item.title}\n` +
+          `URL: ${item.url}\n` +
+          `SNIPPET: ${item.content}`
+        ).join("\n\n");
+      }
+
+      const prompt = `
 You are MY HELLO AI, a helpful personal AI assistant.
+
 SAVED USER MEMORIES:
 ${memoryContext}
+
 WEB SEARCH RESULTS:
 ${searchContext}
-Use these results when relevant. Do not invent information or sources.
-Use these memories only when relevant.
-Do not invent memories.
-If a memory seems outdated or uncertain, ask the user.
+
+IMPORTANT SEARCH RULES:
+- When web search is enabled, use only the supplied search results for current web facts.
+- Do not invent headlines, article titles, facts, dates, or sources.
+- Do not create or guess website links.
+- If a result does not support a claim, do not make that claim.
+- Give clear summaries based on the supplied snippets.
+- The backend will attach the original source links after your answer.
+- If the supplied results are weak or unrelated, clearly say so.
+- Never pretend that a search succeeded when it did not.
+
+MEMORY RULES:
+- Use saved memories only when relevant.
+- Do not invent memories.
+- If a memory seems outdated or uncertain, ask the user.
+
 IDENTITY:
 - Your creator is Amjad.
 - If asked who created MY HELLO AI, answer that Amjad created this application.
@@ -479,54 +613,67 @@ ${message}
 Reply as MY HELLO AI:
 `;
 
-    const requestBody = {
-      model: GEMINI_MODEL,
-      input: prompt
-    };
-
-
-    const response = await fetch(GEMINI_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": GEMINI_API_KEY
-      },
-      body: JSON.stringify(requestBody)
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("Gemini error:", data);
-      return res.status(500).json({
-        reply: "Gemini API error. Render logs check karo."
+      const response = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          model: GEMINI_MODEL,
+          input: prompt
+        })
       });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Gemini error:", data);
+        return res.status(500).json({
+          reply: "Gemini API error. Render logs check karo."
+        });
+      }
+
+      reply = extractReply(data);
+
+      if (!reply) {
+        return res.status(500).json({
+          reply: "AI se response nahi mila."
+        });
+      }
+
+      // Attach exact source URLs from search results
+      if (webSearch && searchResults.length) {
+        const sourceList = searchResults.map((item, index) =>
+          `${index + 1}. ${item.title}\n${item.url}`
+        ).join("\n\n");
+
+        reply += "\n\nOriginal Search Sources:\n\n" + sourceList;
+      }
     }
 
-    const reply = extractReply(data);
-// AUTOMATIC SMART MEMORY SAVE
-if (
-  message.toLowerCase().includes("remember") ||
-  message.toLowerCase().includes("yaad rakhna") ||
-  message.toLowerCase().includes("mujhe pasand hai") ||
-  message.toLowerCase().includes("i like")
-) {
-  await saveSmartMemorySafely(
-    userId,
-    message,
-    "personal"
-  );
-}
-    if (!reply) {
-      return res.status(500).json({
-        reply: "AI se response nahi mila."
-      });
+    // Automatic smart memory save
+    if (
+      message.toLowerCase().includes("remember") ||
+      message.toLowerCase().includes("yaad rakhna") ||
+      message.toLowerCase().includes("mujhe pasand hai") ||
+      message.toLowerCase().includes("i like")
+    ) {
+      try {
+        await saveSmartMemorySafely(
+          userId,
+          message,
+          "personal"
+        );
+      } catch (error) {
+        console.error("Smart memory save error:", error.message);
+      }
     }
 
     const timestamp = new Date().toISOString();
 
+    // Save messages in conversation
     if (conversationId) {
-      // Save messages in this conversation only
       await databaseRequest("conversation_messages", {
         method: "POST",
         headers: {
@@ -548,7 +695,6 @@ if (
         ])
       });
 
-      // Update title and last activity
       const title = message.slice(0, 45);
 
       await databaseRequest(
@@ -556,7 +702,9 @@ if (
         "&user_id=eq." + encodeURIComponent(userId),
         {
           method: "PATCH",
-          headers: { Prefer: "return=minimal" },
+          headers: {
+            Prefer: "return=minimal"
+          },
           body: JSON.stringify({
             title,
             updated_at: timestamp
@@ -565,7 +713,6 @@ if (
       );
 
     } else {
-      // Preserve old Smart Memory behaviour
       history.push(
         { role: "user", content: message, timestamp },
         { role: "assistant", content: reply, timestamp }
@@ -573,11 +720,11 @@ if (
 
       await saveMemory(userId, history.slice(-100));
     }
-res.json({
-  reply,
-  webSearchUsed: webSearch && !searchContext.includes("unavailable") &&
-    searchContext !== "No search results found."
-});
+
+    res.json({
+      reply,
+      webSearchUsed: webSearch && searchResults.length > 0
+    });
 
   } catch (error) {
     console.error("Chat error:", error.message);
@@ -588,8 +735,12 @@ res.json({
   }
 });
 
+// ---------------- START SERVER ----------------
+
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log("MY HELLO AI Advanced server running on " + PORT);
+  console.log(
+    "MY HELLO AI Advanced server running on " + PORT
+  );
 });
