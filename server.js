@@ -468,9 +468,6 @@ Reply as MY HELLO AI:
       input: prompt
     };
 
-    if (webSearch) {
-      requestBody.tools = [{ type: "google_search" }];
-    }
 
     const response = await fetch(GEMINI_URL, {
       method: "POST",
