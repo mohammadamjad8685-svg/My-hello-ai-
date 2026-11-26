@@ -414,7 +414,22 @@ const memoryContext = smartMemories.length
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
       item.content
     ).join("\n");
+let searchContext = "Web search not requested.";
 
+if (webSearch) {
+  try {
+    const results = await searchMyHello(message);
+
+    searchContext = results.length
+      ? results.map((item, index) =>
+          `${index + 1}. ${item.title}\n${item.url}\n${item.content}`
+        ).join("\n\n")
+      : "No search results found.";
+  } catch (error) {
+    console.error("MY HELLO SEARCH error:", error.message);
+    searchContext = "Web search is currently unavailable.";
+  }
+}
     const prompt = `
 You are MY HELLO AI, a helpful personal AI assistant.
 SAVED USER MEMORIES:
