@@ -24,13 +24,28 @@ async function searchMyHello(query) {
   const url = SEARCH_URL + "/search?q=" +
     encodeURIComponent(query) + "&format=json";
 
-  const response = await fetch(url);
+  const response = await fetch(url, {
+    headers: {
+      "Accept": "application/json"
+    }
+  });
 
-  if (!response.ok) {
-    throw new Error("MY HELLO SEARCH error: " + response.status);
+  console.log("SEARCH HTTP STATUS:", response.status);
+  console.log("SEARCH CONTENT TYPE:", response.headers.get("content-type"));
+
+  const text = await response.text();
+
+  let data;
+
+  try {
+    data = JSON.parse(text);
+  } catch {
+    console.log("SEARCH RESPONSE:", text.slice(0, 500));
+    throw new Error("Search response is not valid JSON");
   }
 
-  const data = await response.json();
+  console.log("SEARCH JSON KEYS:", Object.keys(data));
+  console.log("SEARCH RAW RESULTS:", data.results?.length ?? "missing");
 
   return (data.results || []).slice(0, 5).map(item => ({
     title: item.title || "",
@@ -38,6 +53,7 @@ async function searchMyHello(query) {
     content: item.content || ""
   }));
 }
+
 function checkUserId(id) {
   return typeof id === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
