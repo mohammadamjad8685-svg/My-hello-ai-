@@ -557,11 +557,11 @@ if (
 
       await saveMemory(userId, history.slice(-100));
     }
-
-    res.json({
-      reply,
-      webSearchUsed: false
-    });
+res.json({
+  reply,
+  webSearchUsed: webSearch && !searchContext.includes("unavailable") &&
+    searchContext !== "No search results found."
+});
 
   } catch (error) {
     console.error("Chat error:", error.message);
