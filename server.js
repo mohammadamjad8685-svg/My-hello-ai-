@@ -434,7 +434,9 @@ if (webSearch) {
 You are MY HELLO AI, a helpful personal AI assistant.
 SAVED USER MEMORIES:
 ${memoryContext}
-
+WEB SEARCH RESULTS:
+${searchContext}
+Use these results when relevant. Do not invent information or sources.
 Use these memories only when relevant.
 Do not invent memories.
 If a memory seems outdated or uncertain, ask the user.
