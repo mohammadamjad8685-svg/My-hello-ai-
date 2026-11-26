@@ -18,7 +18,26 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 const GEMINI_URL =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
+const SEARCH_URL = "https://my-hello-search.onrender.com";
 
+async function searchMyHello(query) {
+  const url = SEARCH_URL + "/search?q=" +
+    encodeURIComponent(query) + "&format=json";
+
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error("MY HELLO SEARCH error: " + response.status);
+  }
+
+  const data = await response.json();
+
+  return (data.results || []).slice(0, 5).map(item => ({
+    title: item.title || "",
+    url: item.url || "",
+    content: item.content || ""
+  }));
+}
 function checkUserId(id) {
   return typeof id === "string" &&
     /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
