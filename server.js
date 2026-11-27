@@ -614,18 +614,36 @@ app.post("/chat", async (req, res) => {
     let searchResults = [];
     let searchError = null;
 
-    if (webSearch) {
-      try {
-        searchResults = await searchMyHello(message);
-        console.log(
-          "MY HELLO SEARCH results found:",
-          searchResults.length
-        );
-      } catch (error) {
-        searchError = error.message;
-        console.error("MY HELLO SEARCH error:", searchError);
-      }
+if (webSearch) {
+  try {
+    try {
+      searchResults = await searchMyHello(message);
+    } catch (error) {
+      console.error("MY HELLO SEARCH error:", error.message);
     }
+
+    const isNewsQuery =
+      /\b(news|latest|today|international|technology|breaking|aaj|khabar)\b/i.test(message);
+
+    if (searchResults.length === 0 && isNewsQuery) {
+      console.log("Trying Google News RSS backup...");
+      searchResults = await searchGoogleNews(message);
+      console.log(
+        "Google News RSS results found:",
+        searchResults.length
+      );
+    }
+
+    console.log(
+      "TOTAL SEARCH results found:",
+      searchResults.length
+    );
+  } catch (error) {
+    searchError = error.message;
+    console.error("Search backup error:", searchError);
+  }
+}
+
 
     let reply = "";
 
