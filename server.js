@@ -52,7 +52,7 @@ async function searchMyHello(query) {
     /\b(news|latest|today|international|technology news|breaking|aaj|khabar)\b/i.test(query);
 
   const params = new URLSearchParams({
-    q: query,
+    q: searchQuery,
     format: "json"
   });
 
