@@ -144,6 +144,61 @@ async function searchMyHello(query) {
   throw lastError || new Error("Search failed");
 }
 
+function decodeNewsText(value) {
+  return String(value || "")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .trim();
+}
+
+async function searchGoogleNews(query) {
+  const params = new URLSearchParams({
+    q: query,
+    hl: "en-IN",
+    gl: "IN",
+    ceid: "IN:en"
+  });
+
+  const rssUrl =
+    "https://news.google.com/rss/search?" + params.toString();
+
+  const response = await fetchWithTimeout(rssUrl, {
+    headers: {
+      "User-Agent": "MY-HELLO-AI/1.0",
+      "Accept": "application/rss+xml, application/xml, text/xml"
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error("Google News RSS returned " + response.status);
+  }
+
+  const xml = await response.text();
+
+  const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/gi)];
+
+  return items.slice(0, 5).map(match => {
+    const item = match[1];
+
+    const getTag = tag => {
+      const found = item.match(
+        new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i")
+      );
+      return found ? decodeNewsText(found[1]) : "";
+    };
+
+    return {
+      title: getTag("title"),
+      url: getTag("link"),
+      content: getTag("description")
+    };
+  }).filter(item => item.title && item.url);
+}
+
 // ---------------- ID VALIDATION ----------------
 
 function checkUserId(id) {
