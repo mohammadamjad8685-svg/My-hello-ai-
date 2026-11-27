@@ -156,8 +156,13 @@ function decodeNewsText(value) {
 }
 
 async function searchGoogleNews(query) {
-  const params = new URLSearchParams({
-    q: query,
+  const searchQuery = query
+    .replace(/\b(aaj ki|aaj|today|please|mujhe|batao|do|aur|latest|headlines|original article links)\b/gi, " ")
+    .replace(/[^\w\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);  const params = new URLSearchParams({
+    q: searchQuery,
     hl: "en-IN",
     gl: "IN",
     ceid: "IN:en"
