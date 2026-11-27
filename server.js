@@ -41,9 +41,23 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
   }
 }
 
+
 async function searchMyHello(query) {
-  const url = SEARCH_URL + "/search?q=" +
-    encodeURIComponent(query) + "&format=json";
+  const isNewsQuery =
+    /\b(news|latest|today|international|technology news|breaking|aaj|khabar)\b/i.test(query);
+
+  const params = new URLSearchParams({
+    q: query,
+    format: "json"
+  });
+
+  if (isNewsQuery) {
+    params.set("categories", "news");
+    params.set("time_range", "day");
+  }
+
+  const url = SEARCH_URL + "/search?" + params.toString();
+  
 
   let lastError;
 
