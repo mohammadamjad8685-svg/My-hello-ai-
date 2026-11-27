@@ -43,7 +43,12 @@ async function fetchWithTimeout(url, options = {}, timeoutMs = 25000) {
 
 
 async function searchMyHello(query) {
-  const isNewsQuery =
+  const searchQuery = query
+    .replace(/\b(aaj ki|aaj|today|please|mujhe|batao|do|aur|latest|headlines|original article links)\b/gi, " ")
+    .replace(/[^\w\s-]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);  const isNewsQuery =
     /\b(news|latest|today|international|technology news|breaking|aaj|khabar)\b/i.test(query);
 
   const params = new URLSearchParams({
