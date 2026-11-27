@@ -218,7 +218,8 @@ return {
   content: getTag("description"),
   publishedDate: getTag("pubDate") || null
 };
-    
+  }).filter(item => item.title && item.url);
+}    
 // ---------------- ID VALIDATION ----------------
 
 function checkUserId(id) {
