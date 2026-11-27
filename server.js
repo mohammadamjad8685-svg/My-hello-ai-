@@ -212,14 +212,13 @@ async function searchGoogleNews(query) {
       return found ? decodeNewsText(found[1]) : "";
     };
 
-    return {
-      title: getTag("title"),
-      url: getTag("link"),
-      content: getTag("description")
-    };
-  }).filter(item => item.title && item.url);
-}
-
+return {
+  title: getTag("title"),
+  url: getTag("link"),
+  content: getTag("description"),
+  publishedDate: getTag("pubDate") || null
+};
+    
 // ---------------- ID VALIDATION ----------------
 
 function checkUserId(id) {
