@@ -105,31 +105,46 @@ async function searchMyHello(query) {
 
       const seen = new Set();
 
-      return data.results
-        .filter(item => {
-          if (!item || !item.title || !item.url) return false;
+     const queryWords = searchQuery
+  .toLowerCase()
+  .split(/\s+/)
+  .filter(word => word.length > 2);
 
-          try {
-            const parsed = new URL(item.url);
+const relevantResults = data.results
+  .filter(item => {
+    if (!item || !item.title || !item.url) return false;
 
-            if (!["http:", "https:"].includes(parsed.protocol)) {
-              return false;
-            }
+    try {
+      const parsed = new URL(item.url);
 
-            if (seen.has(parsed.href)) return false;
+      if (!["http:", "https:"].includes(parsed.protocol)) return false;
+      if (seen.has(parsed.href)) return false;
 
-            seen.add(parsed.href);
-            return true;
-          } catch {
-            return false;
-          }
-        })
-        .slice(0, 5)
-        .map(item => ({
-          title: String(item.title).slice(0, 300),
-          url: String(item.url).slice(0, 1000),
-          content: String(item.content || "").slice(0, 1000)
-        }));
+      seen.add(parsed.href);
+      return true;
+    } catch {
+      return false;
+    }
+  })
+  .map(item => {
+    const text = (
+      String(item.title) + " " + String(item.content || "")
+    ).toLowerCase();
+
+    const score = queryWords.filter(word => text.includes(word)).length;
+
+    return { item, score };
+  })
+  .filter(result => result.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 5)
+  .map(({ item }) => ({
+    title: String(item.title).slice(0, 300),
+    url: String(item.url).slice(0, 1000),
+    content: String(item.content || "").slice(0, 1000)
+  }));
+
+return relevantResults; 
 
     } catch (error) {
       lastError = error;
