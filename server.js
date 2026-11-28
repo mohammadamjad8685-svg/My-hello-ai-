@@ -110,6 +110,7 @@ async function searchMyHello(query) {
   .split(/\s+/)
   .filter(word => word.length > 2);
 
+
 const relevantResults = data.results
   .filter(item => {
     if (!item || !item.title || !item.url) return false;
@@ -135,15 +136,6 @@ const relevantResults = data.results
 
     return { item, score };
   })
-   .map(item => {
-    const text = (
-      String(item.title) + " " + String(item.content || "")
-    ).toLowerCase();
-
-    const score = queryWords.filter(word => text.includes(word)).length;
-
-    return { item, score };
-  })
   .sort((a, b) => b.score - a.score)
   .slice(0, 5)
   .map(result => ({
@@ -151,15 +143,10 @@ const relevantResults = data.results
     url: String(result.item.url).slice(0, 1000),
     content: String(result.item.content || "").slice(0, 1000),
     publishedDate: result.item.publishedDate || null
-  })); 
-  .sort((a, b) => b.score - a.score)
-  .slice(0, 5)
-  .map(result => ({
-  title: String(result.item.title).slice(0, 300),
-  url: String(result.item.url).slice(0, 1000),
-  content: String(result.item.content || "").slice(0, 1000),
-  publishedDate: result.item.publishedDate || null
-}));
+  }));
+
+return relevantResults;
+
 
 return relevantResults; 
 
