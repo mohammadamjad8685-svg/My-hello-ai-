@@ -138,11 +138,11 @@ const relevantResults = data.results
   .filter(result => result.score > 0)
   .sort((a, b) => b.score - a.score)
   .slice(0, 5)
-  .map(item => ({
-  title: String(item.title).slice(0, 300),
-  url: String(item.url).slice(0, 1000),
-  content: String(item.content || "").slice(0, 1000),
-  publishedDate: item.publishedDate || null
+  .map(result => ({
+  title: String(result.item.title).slice(0, 300),
+  url: String(result.item.url).slice(0, 1000),
+  content: String(result.item.content || "").slice(0, 1000),
+  publishedDate: result.item.publishedDate || null
 }));
 
 return relevantResults; 
