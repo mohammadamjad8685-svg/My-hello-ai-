@@ -147,9 +147,6 @@ const relevantResults = data.results
 
 return relevantResults;
 
-
-return relevantResults; 
-
     } catch (error) {
       lastError = error;
       console.error("SEARCH ATTEMPT ERROR:", error.message);
