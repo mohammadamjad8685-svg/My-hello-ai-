@@ -135,7 +135,23 @@ const relevantResults = data.results
 
     return { item, score };
   })
-  .filter(result => result.score > 0)
+   .map(item => {
+    const text = (
+      String(item.title) + " " + String(item.content || "")
+    ).toLowerCase();
+
+    const score = queryWords.filter(word => text.includes(word)).length;
+
+    return { item, score };
+  })
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 5)
+  .map(result => ({
+    title: String(result.item.title).slice(0, 300),
+    url: String(result.item.url).slice(0, 1000),
+    content: String(result.item.content || "").slice(0, 1000),
+    publishedDate: result.item.publishedDate || null
+  })); 
   .sort((a, b) => b.score - a.score)
   .slice(0, 5)
   .map(result => ({
