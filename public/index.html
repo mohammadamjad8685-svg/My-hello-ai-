@@ -762,6 +762,11 @@ async function deleteGalleryImage(id) {
   }
 }
 }
+window.addEventListener("load", () => {
+  loadGallery().catch(error => {
+    console.log("Gallery loading:", error.message);
+  });
+});
 initialize();
 </script>
 </body>
