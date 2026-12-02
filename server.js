@@ -1019,7 +1019,8 @@ ${message}
 
 Reply as MY HELLO AI:
 `;
-
+console.log("GEMINI REQUEST STARTED");
+console.log("GEMINI MODEL:", GEMINI_MODEL);
       const response = await fetch(GEMINI_URL, {
         method: "POST",
         headers: {
