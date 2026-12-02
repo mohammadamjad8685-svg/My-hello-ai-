@@ -302,7 +302,8 @@ footer {
 <div id="imageResult"></div>
   <div id="gallerySection">
   <h3>🖼️ My Image Gallery</h3>
-  <button class="secondary" onclick="alert('Gallery button working'); loadGallery()">
+  <button class="secondary"
+  onclick="alert('loadGallery status: ' + typeof loadGallery); if (typeof loadGallery === 'function') loadGallery();">
   🔄 Refresh Gallery
   </button>
   <div id="galleryGrid"></div>
