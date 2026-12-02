@@ -287,7 +287,9 @@ async function uploadGalleryImage(userId, prompt, base64Image) {
     method: "POST",
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: "Bearer " + SUPABASE_KEY,
+      ...(SUPABASE_KEY.startsWith("sb_secret_")
+  ? {}
+  : { Authorization: "Bearer " + SUPABASE_KEY }),
       "Content-Type": "image/png",
       "x-upsert": "false"
     },
