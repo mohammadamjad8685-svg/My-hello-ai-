@@ -366,9 +366,7 @@ const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 app.post("/generate-image", async (req, res) => {
   try {
     if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-      return res.status(500).json({
-        error: "Cloudflare settings missing in Render."
-      });
+      return res.status(500).json({ error: "Cloudflare settings missing." });
     }
 
     const prompt = typeof req.body.prompt === "string"
@@ -376,76 +374,40 @@ app.post("/generate-image", async (req, res) => {
       : "";
 
     if (!prompt || prompt.length > 1000) {
-      return res.status(400).json({
-        error: "Image prompt empty hai ya bahut lamba hai."
-      });
+      return res.status(400).json({ error: "Valid image prompt required." });
     }
-
-    const model = "@cf/black-forest-labs/flux-1-schnell";
 
     const url =
       "https://api.cloudflare.com/client/v4/accounts/" +
       CLOUDFLARE_ACCOUNT_ID +
-      "/ai/run/" + model;
+      "/ai/run/@cf/black-forest-labs/flux-1-schnell";
 
     const response = await fetchWithTimeout(url, {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + CLOUDFLARE_API_TOKEN,
+        Authorization: "Bearer " + CLOUDFLARE_API_TOKEN,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        prompt: prompt
-      })
+      body: JSON.stringify({ prompt, steps: 4 })
     }, 120000);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("Cloudflare image error:", errorText);
+    const data = await response.json();
 
+    if (!response.ok || !data.result?.image) {
+      console.error("Cloudflare error:", data.errors || data);
       return res.status(502).json({
-        error: "Image generation failed. Cloudflare response: " +
-          errorText.slice(0, 300)
+        error: "Image generation failed. Check Render logs."
       });
     }
-
-    const imageBuffer = Buffer.from(
-      await response.arrayBuffer()
-    );
-
-    const contentType = response.headers.get("content-type") || "";
-
-    if (!contentType.includes("image/")) {
-      console.error(
-        "Unexpected image response:",
-        contentType
-      );
-
-      return res.status(502).json({
-        error: "Cloudflare ne expected image return nahi ki."
-      });
-    }
-
-    if (imageBuffer.length > 8 * 1024 * 1024) {
-      return res.status(502).json({
-        error: "Generated image bahut badi hai."
-      });
-    }
-
-    const imageBase64 = imageBuffer.toString("base64");
 
     res.json({
       success: true,
-      image: "data:" + contentType + ";base64," + imageBase64,
-      message: "Image generated successfully!"
+      image: "data:image/jpeg;base64," + data.result.image
     });
 
   } catch (error) {
-    console.error("Image generation error:", error.message);
-
-    res.status(500).json({
-      error: "Image generate nahi ho payi. Dobara try karo."
-    });
+    console.error("Image error:", error.message);
+    res.status(500).json({ error: "Image generation failed." });
   }
 });
     
