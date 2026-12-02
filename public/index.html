@@ -220,6 +220,18 @@ footer {
 </div>
 
 <div class="controls">
+  <div class="controls">
+  <input
+    type="text"
+    id="imagePrompt"
+    placeholder="Describe an image to create..."
+  >
+  <button id="imageButton" onclick="generateImage()">
+    🎨 Generate Image
+  </button>
+</div>
+
+<div id="imageResult"></div>
   <button class="secondary" onclick="startVoice()">🎤 Voice</button>
   <button class="secondary" onclick="showHistory()">📜 History</button>
   <button class="secondary" onclick="newChat()">➕ New Chat</button>
