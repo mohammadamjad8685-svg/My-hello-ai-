@@ -455,7 +455,7 @@ function extractReply(data) {
     .trim();
 }
 
-// ---------------- AI IMAGE GENERATOR ----------------
+ // ---------------- AI IMAGE GENERATOR ----------------
 
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
@@ -463,7 +463,17 @@ const CLOUDFLARE_API_TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 app.post("/generate-image", async (req, res) => {
   try {
     if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
-      return res.status(500).json({ error: "Cloudflare settings missing." });
+      return res.status(500).json({
+        error: "Cloudflare settings missing."
+      });
+    }
+
+    const userId = req.body.userId;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Valid user ID required."
+      });
     }
 
     const prompt = typeof req.body.prompt === "string"
@@ -471,7 +481,9 @@ app.post("/generate-image", async (req, res) => {
       : "";
 
     if (!prompt || prompt.length > 1000) {
-      return res.status(400).json({ error: "Valid image prompt required." });
+      return res.status(400).json({
+        error: "Valid image prompt required."
+      });
     }
 
     const url =
@@ -493,20 +505,40 @@ app.post("/generate-image", async (req, res) => {
     if (!response.ok || !data.result?.image) {
       console.error("Cloudflare error:", data.errors || data);
       return res.status(502).json({
-        error: "Image generation failed. Check Render logs."
+        error: "Image generation failed."
       });
     }
 
+    const savedImage = await uploadGalleryImage(
+      userId,
+      prompt,
+      data.result.image
+    );
+
+    const signedURL = await createGallerySignedUrl(
+      savedImage.file_path
+    );
+
     res.json({
       success: true,
-      image: "data:image/jpeg;base64," + data.result.image
+      image: "data:image/png;base64," + data.result.image,
+      galleryImage: {
+        id: savedImage.id,
+        prompt: savedImage.prompt,
+        image: signedURL,
+        created_at: savedImage.created_at
+      }
     });
 
   } catch (error) {
     console.error("Image error:", error.message);
-    res.status(500).json({ error: "Image generation failed." });
+
+    res.status(500).json({
+      error: "Image generation or gallery saving failed."
+    });
   }
 });
+
     
 // ---------------- HEALTH ----------------
 
