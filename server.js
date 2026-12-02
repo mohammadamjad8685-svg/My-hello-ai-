@@ -622,7 +622,9 @@ app.delete("/gallery/:id", async (req, res) => {
         method: "DELETE",
         headers: {
           apikey: SUPABASE_KEY,
-          Authorization: "Bearer " + SUPABASE_KEY,
+          ...(SUPABASE_KEY.startsWith("sb_secret_")
+  ? {}
+  : { Authorization: "Bearer " + SUPABASE_KEY }),
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
