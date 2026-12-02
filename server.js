@@ -539,7 +539,113 @@ app.post("/generate-image", async (req, res) => {
   }
 });
 
-    
+ 
+ // ---------------- IMAGE GALLERY ROUTES ----------------
+
+// Load saved gallery images
+app.get("/gallery", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const rows = await databaseRequest(
+      "ai_gallery?select=id,prompt,file_path,created_at" +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&order=created_at.desc&limit=100"
+    );
+
+    const images = await Promise.all(
+      rows.map(async item => {
+        if (!item.file_path.startsWith(userId + "/")) {
+          throw new Error("Invalid gallery file path");
+        }
+
+        return {
+          id: item.id,
+          prompt: item.prompt,
+          image: await createGallerySignedUrl(item.file_path),
+          created_at: item.created_at
+        };
+      })
+    );
+
+    res.json({ success: true, images });
+
+  } catch (error) {
+    console.error("Gallery load error:", error.message);
+    res.status(500).json({ error: "Gallery loading failed." });
+  }
+});
+
+
+// Delete a saved gallery image
+app.delete("/gallery/:id", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const imageId = req.params.id;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(imageId)) {
+      return res.status(400).json({ error: "Invalid image ID" });
+    }
+
+    const rows = await databaseRequest(
+      "ai_gallery?select=id,file_path" +
+      "&id=eq." + encodeURIComponent(imageId) +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&limit=1"
+    );
+
+    if (!rows.length) {
+      return res.status(404).json({ error: "Image not found" });
+    }
+
+    const filePath = rows[0].file_path;
+
+    if (!filePath.startsWith(userId + "/")) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
+    const deleteResponse = await fetchWithTimeout(
+      SUPABASE_URL + "/storage/v1/object/ai-gallery",
+      {
+        method: "DELETE",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          prefixes: [filePath]
+        })
+      }
+    );
+
+    if (!deleteResponse.ok) {
+      throw new Error("Storage delete failed: " +
+        (await deleteResponse.text()));
+    }
+
+    await databaseRequest(
+      "ai_gallery?id=eq." + encodeURIComponent(imageId) +
+      "&user_id=eq." + encodeURIComponent(userId),
+      { method: "DELETE" }
+    );
+
+    res.json({ success: true });
+
+  } catch (error) {
+    console.error("Gallery delete error:", error.message);
+    res.status(500).json({ error: "Image deletion failed." });
+  }
+});
+   
 // ---------------- HEALTH ----------------
 
 app.get("/health", (req, res) => {
