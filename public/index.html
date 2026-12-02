@@ -656,7 +656,7 @@ async function generateImage() {
     const data = await apiRequest("/generate-image", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt })
+      body: JSON.stringify({ prompt, userId })
     });
 
     if (!data.success || !data.image) {
