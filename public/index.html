@@ -685,6 +685,82 @@ async function generateImage() {
   } finally {
     button.disabled = false;
   }
+// ---------------- IMAGE GALLERY ----------------
+
+async function loadGallery() {
+  const grid = document.getElementById("galleryGrid");
+
+  grid.textContent = "⏳ Gallery load ho rahi hai...";
+
+  try {
+    const data = await apiRequest(
+      "/gallery?userId=" + encodeURIComponent(userId)
+    );
+
+    grid.innerHTML = "";
+
+    if (!data.success || !data.images || data.images.length === 0) {
+      grid.textContent = "Abhi gallery mein koi image nahi hai.";
+      return;
+    }
+
+    data.images.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "gallery-card";
+
+      const image = document.createElement("img");
+      image.src = item.image;
+      image.alt = "MY HELLO AI Gallery Image";
+
+      const prompt = document.createElement("p");
+      prompt.textContent = item.prompt;
+
+      const download = document.createElement("a");
+      download.href = item.image;
+      download.target = "_blank";
+      download.rel = "noopener";
+      download.textContent = "⬇️ Download";
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "🗑️ Delete";
+      deleteButton.className = "danger";
+
+      deleteButton.onclick = () => deleteGalleryImage(item.id);
+
+      card.appendChild(image);
+      card.appendChild(prompt);
+      card.appendChild(download);
+      card.appendChild(deleteButton);
+
+      grid.appendChild(card);
+    });
+
+  } catch (error) {
+    grid.textContent = "Gallery load nahi hui: " + error.message;
+  }
+}
+
+
+// Delete Gallery Image
+async function deleteGalleryImage(id) {
+  if (!confirm("Kya tum ye image delete karna chahte ho?")) {
+    return;
+  }
+
+  try {
+    await apiRequest(
+      "/gallery/" + encodeURIComponent(id) +
+      "?userId=" + encodeURIComponent(userId),
+      { method: "DELETE" }
+    );
+
+    alert("Image delete ho gayi!");
+    await loadGallery();
+
+  } catch (error) {
+    alert("Delete error: " + error.message);
+  }
+}
 }
 initialize();
 </script>
