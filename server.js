@@ -264,6 +264,103 @@ async function databaseRequest(path, options = {}) {
   return result ? JSON.parse(result) : null;
 }
 
+// ---------------- IMAGE GALLERY HELPERS ----------------
+
+async function uploadGalleryImage(userId, prompt, base64Image) {
+  if (!checkUserId(userId)) {
+    throw new Error("Invalid gallery user ID");
+  }
+
+  const fileName = userId + "/" + crypto.randomUUID() + ".png";
+  const imageBuffer = Buffer.from(base64Image, "base64");
+
+  if (!imageBuffer.length || imageBuffer.length > 10 * 1024 * 1024) {
+    throw new Error("Invalid image size");
+  }
+
+  const uploadUrl =
+    SUPABASE_URL +
+    "/storage/v1/object/ai-gallery/" +
+    fileName.split("/").map(encodeURIComponent).join("/");
+
+  const uploadResponse = await fetchWithTimeout(uploadUrl, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "image/png",
+      "x-upsert": "false"
+    },
+    body: imageBuffer
+  }, 60000);
+
+  if (!uploadResponse.ok) {
+    throw new Error(
+      "Gallery upload failed: " +
+      (await uploadResponse.text()).slice(0, 300)
+    );
+  }
+
+  try {
+    const rows = await databaseRequest("ai_gallery", {
+      method: "POST",
+      headers: {
+        Prefer: "return=representation"
+      },
+      body: JSON.stringify({
+        user_id: userId,
+        prompt: prompt,
+        file_path: fileName
+      })
+    });
+
+    return rows[0];
+
+  } catch (error) {
+    await fetchWithTimeout(uploadUrl, {
+      method: "DELETE",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY
+      }
+    }).catch(() => {});
+
+    throw error;
+  }
+}
+
+async function createGallerySignedUrl(filePath) {
+  const encodedPath = filePath
+    .split("/")
+    .map(encodeURIComponent)
+    .join("/");
+
+  const response = await fetchWithTimeout(
+    SUPABASE_URL +
+    "/storage/v1/object/sign/ai-gallery/" +
+    encodedPath,
+    {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ expiresIn: 3600 })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Signed URL failed: " + await response.text());
+  }
+
+  const data = await response.json();
+
+  return data.signedURL.startsWith("http")
+    ? data.signedURL
+    : SUPABASE_URL + data.signedURL;
+}
+
 // ---------------- OLD MEMORY ----------------
 
 async function loadMemory(userId) {
