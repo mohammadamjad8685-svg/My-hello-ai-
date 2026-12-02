@@ -344,10 +344,12 @@ async function createGallerySignedUrl(filePath) {
     {
       method: "POST",
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json"
-      },
+  apikey: SUPABASE_KEY,
+  ...(SUPABASE_KEY.startsWith("sb_secret_")
+    ? {}
+    : { Authorization: "Bearer " + SUPABASE_KEY }),
+  "Content-Type": "application/json"
+},
       body: JSON.stringify({ expiresIn: 3600 })
     }
   );
