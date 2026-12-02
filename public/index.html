@@ -692,6 +692,7 @@ async function initialize() {
     console.error(error);
   }
 }
+
 async function generateImage() {
   const prompt = document.getElementById("imagePrompt").value.trim();
   const button = document.getElementById("imageButton");
@@ -735,16 +736,14 @@ async function generateImage() {
 
   } catch (error) {
     result.textContent = "Error: " + error.message;
-     } finally {
+  } finally {
     button.disabled = false;
   }
-// ---------------- IMAGE GALLERY ---------------- 
+}
 
-// ---------------- IMAGE GALLERY ----------------
-
+// IMAGE GALLERY
 async function loadGallery() {
   const grid = document.getElementById("galleryGrid");
-
   grid.textContent = "⏳ Gallery load ho rahi hai...";
 
   try {
@@ -754,7 +753,7 @@ async function loadGallery() {
 
     grid.innerHTML = "";
 
-    if (!data.success || !data.images || data.images.length === 0) {
+    if (!data.success || !data.images || !data.images.length) {
       grid.textContent = "Abhi gallery mein koi image nahi hai.";
       return;
     }
@@ -772,21 +771,18 @@ async function loadGallery() {
 
       const download = document.createElement("a");
       download.href = item.image;
-      download.target = "_blank";
-      download.rel = "noopener";
+      download.download = "my-hello-ai-image.jpg";
       download.textContent = "⬇️ Download";
 
       const deleteButton = document.createElement("button");
       deleteButton.textContent = "🗑️ Delete";
       deleteButton.className = "danger";
-
       deleteButton.onclick = () => deleteGalleryImage(item.id);
 
       card.appendChild(image);
       card.appendChild(prompt);
       card.appendChild(download);
       card.appendChild(deleteButton);
-
       grid.appendChild(card);
     });
 
@@ -795,12 +791,8 @@ async function loadGallery() {
   }
 }
 
-
-// Delete Gallery Image
 async function deleteGalleryImage(id) {
-  if (!confirm("Kya tum ye image delete karna chahte ho?")) {
-    return;
-  }
+  if (!confirm("Kya tum ye image delete karna chahte ho?")) return;
 
   try {
     await apiRequest(
@@ -816,13 +808,13 @@ async function deleteGalleryImage(id) {
     alert("Delete error: " + error.message);
   }
 }
-}
+
 window.addEventListener("load", () => {
-  loadGallery().catch(error => {
-    console.log("Gallery loading:", error.message);
-  });
+  loadGallery().catch(error => console.log(error.message));
 });
+
 initialize();
+  
 </script>
 </body>
 </html>
