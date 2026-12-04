@@ -1160,6 +1160,11 @@ Reply as MY HELLO AI:
 `;
 console.log("GEMINI REQUEST STARTED");
 console.log("GEMINI MODEL:", GEMINI_MODEL);
+const geminiController = new AbortController();
+
+const geminiTimeout = setTimeout(() => {
+  geminiController.abort();
+}, 30000);
       const response = await fetch(GEMINI_URL, {
         method: "POST",
         headers: {
