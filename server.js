@@ -81,15 +81,21 @@ async function searchMyHello(query) {
       });
 
       console.log("SEARCH HTTP STATUS:", response.status);
+if (!response.ok) {
+  const errorText = await response.text();
 
-      if (!response.ok) {
-        const errorText = await response.text();
+  const error = new Error(
+    "Search server returned " + response.status +
+    ": " + errorText.slice(0, 200)
+  );
 
-        throw new Error(
-          "Search server returned " + response.status +
-          ": " + errorText.slice(0, 200)
-        );
-      }
+  error.retryable =
+    response.status >= 500 ||
+    response.status === 408 ||
+    response.status === 429;
+
+  throw error;
+}
 
       const contentType = response.headers.get("content-type") || "";
 
