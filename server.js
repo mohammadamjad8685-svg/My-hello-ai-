@@ -1158,74 +1158,90 @@ ${message}
 
 Reply as MY HELLO AI:
 `;
+
 console.log("GEMINI REQUEST STARTED");
 console.log("GEMINI MODEL:", GEMINI_MODEL);
-const geminiController = new AbortController();
-
-const geminiTimeout = setTimeout(() => {
-  geminiController.abort();
-}, 30000);
 
 let response;
 let data;
 
-try {
-  response = await fetch(GEMINI_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-goog-api-key": GEMINI_API_KEY
-    },
-    body: JSON.stringify({
-      model: GEMINI_MODEL,
-      input: prompt
-    }),
-    signal: geminiController.signal
-  });
+for (let attempt = 0; attempt < 3; attempt++) {
+  const geminiController = new AbortController();
 
-  data = await response.json();
-if (!response.ok) {
-  console.error("Gemini API error:", {
-    status: response.status,
-    error: data
-  });
+  const geminiTimeout = setTimeout(() => {
+    geminiController.abort();
+  }, 30000);
 
-  if (response.status === 429) {
-    return res.status(429).json({
-      reply: "Gemini API par abhi bahut requests hain. Thodi der baad try karein."
+  try {
+    response = await fetch(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        model: GEMINI_MODEL,
+        input: prompt
+      }),
+      signal: geminiController.signal
     });
-  }
 
-  if (response.status === 401 || response.status === 403) {
-    return res.status(response.status).json({
-      reply: "Gemini API access problem hai. API key aur access settings check karein."
-    });
-  }
+    data = await response.json();
 
-  return res.status(502).json({
-    reply: "Gemini API abhi response nahi de pa rahi. Thodi der baad try karein."
-  });
-}
+    if (!response.ok) {
+      console.error("Gemini API error:", {
+        status: response.status,
+        error: data
+      });
 
-reply = extractReply(data);
-
-if (!reply) {
-  return res.status(500).json({
-    reply: "AI se response nahi mila."
-  });
-}
-} finally {
-  clearTimeout(geminiTimeout);
-}
-      // Attach exact source URLs from search results
-      if (webSearch && searchResults.length) {
-        const sourceList = searchResults.map((item, index) =>
-          `${index + 1}. ${item.title}\n${item.url}`
-        ).join("\n\n");
-
-        reply += "\n\nOriginal Search Sources:\n\n" + sourceList;
+      if (response.status === 429) {
+        return res.status(429).json({
+          reply: "Gemini API par abhi bahut requests hain. Thodi der baad try karein."
+        });
       }
+
+      if (response.status === 401 || response.status === 403) {
+        return res.status(response.status).json({
+          reply: "Gemini API access problem hai. API key aur access settings check karein."
+        });
+      }
+
+      if ([502, 503, 504].includes(response.status) && attempt < 2) {
+        console.log("Gemini temporary server error. Retrying...");
+        await wait((attempt + 1) * 1500);
+        continue;
+      }
+
+      return res.status(502).json({
+        reply: "Gemini API abhi response nahi de pa rahi. Thodi der baad try karein."
+      });
     }
+
+    reply = extractReply(data);
+
+    if (!reply) {
+      return res.status(500).json({
+        reply: "AI se response nahi mila."
+      });
+    }
+
+    break;
+
+  } catch (error) {
+    console.error("Gemini attempt failed:", error.message);
+
+    if (attempt === 2) {
+      throw error;
+    }
+
+    console.log("Retrying Gemini request...");
+    await wait((attempt + 1) * 1500);
+
+  } finally {
+    clearTimeout(geminiTimeout);
+  }
+}
+      
 
     // Automatic smart memory save
     if (
