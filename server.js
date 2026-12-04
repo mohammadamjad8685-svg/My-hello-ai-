@@ -160,11 +160,12 @@ return relevantResults;
       lastError = error;
       console.error("SEARCH ATTEMPT ERROR:", error.message);
 
-      if (attempt < 3) {
-        await wait(attempt * 1500);
+      if (attempt < 3 && error.retryable !== false) {
+  console.log("Retrying search...");
+  await wait(attempt * 1500);
+} else {
+  break;
       }
-    }
-  }
 
   throw lastError || new Error("Search failed");
 }
