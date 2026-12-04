@@ -48,7 +48,10 @@ async function searchMyHello(query) {
     .replace(/[^\w\s-]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 120);  const isNewsQuery =
+    .slice(0, 120); if (!searchQuery) {
+  console.log("SEARCH skipped: empty query");
+  return [];
+  } const isNewsQuery =
     /\b(news|latest|today|international|technology news|breaking|aaj|khabar)\b/i.test(query);
 
   const params = new URLSearchParams({
