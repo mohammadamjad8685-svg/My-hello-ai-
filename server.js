@@ -1242,7 +1242,16 @@ for (let attempt = 0; attempt < 3; attempt++) {
   }
 }
       
+    // Attach exact source URLs from search results
+    if (webSearch && searchResults.length) {
+      const sourceList = searchResults.map((item, index) =>
+        `${index + 1}. ${item.title}\n${item.url}`
+      ).join("\n\n");
 
+      reply += "\n\nOriginal Search Sources:\n\n" + sourceList;
+    }
+    }
+    
     // Automatic smart memory save
     if (
       message.toLowerCase().includes("remember") ||
