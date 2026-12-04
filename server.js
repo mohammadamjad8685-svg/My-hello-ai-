@@ -1166,16 +1166,17 @@ const geminiTimeout = setTimeout(() => {
   geminiController.abort();
 }, 30000);
       const response = await fetch(GEMINI_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          model: GEMINI_MODEL,
-          input: prompt
-        })
-      });
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-goog-api-key": GEMINI_API_KEY
+  },
+  body: JSON.stringify({
+    model: GEMINI_MODEL,
+    input: prompt
+  }),
+  signal: geminiController.signal
+});
 
       const data = await response.json();
 
