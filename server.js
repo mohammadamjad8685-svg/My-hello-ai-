@@ -1273,12 +1273,18 @@ try {
     });
 
   } catch (error) {
-    console.error("Chat error:", error.message);
+  console.error("Chat error:", error.message);
 
-    res.status(500).json({
-      reply: "Sorry, AI se connection nahi ho paya."
+  if (error.name === "AbortError") {
+    return res.status(504).json({
+      reply: "Gemini response mein zyada time lag raha hai. Please dobara try karein."
     });
   }
+
+  return res.status(500).json({
+    reply: "Sorry, AI se connection nahi ho paya."
+  });
+    }
 });
 
 // ---------------- START SERVER ----------------
