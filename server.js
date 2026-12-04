@@ -677,6 +677,129 @@ app.get("/health", (req, res) => {
   });
 });
 
+let healthCache = null;
+let healthCacheTime = 0;
+
+app.get("/health/details", async (req, res) => {
+  try {
+    // Avoid repeated API checks
+    if (healthCache && Date.now() - healthCacheTime < 30000) {
+      return res.json(healthCache);
+    }
+
+    const checks = await Promise.allSettled([
+
+      // 1. Gemini API
+      (async () => {
+        if (!GEMINI_API_KEY) throw new Error("Not configured");
+
+        const response = await fetchWithTimeout(GEMINI_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": GEMINI_API_KEY
+          },
+          body: JSON.stringify({
+            model: GEMINI_MODEL,
+            input: "Reply with OK."
+          })
+        }, 15000);
+
+        if (!response.ok) throw new Error("API unavailable");
+        return "online";
+      })(),
+
+      // 2. Supabase Database
+      (async () => {
+        if (!SUPABASE_URL || !SUPABASE_KEY) {
+          throw new Error("Not configured");
+        }
+
+        const response = await fetchWithTimeout(
+          SUPABASE_URL + "/rest/v1/smart_memories?select=id&limit=1",
+          {
+            headers: {
+              apikey: SUPABASE_KEY,
+              ...(SUPABASE_KEY.startsWith("sb_secret_")
+                ? {}
+                : { Authorization: "Bearer " + SUPABASE_KEY })
+            }
+          },
+          10000
+        );
+
+        if (!response.ok) throw new Error("Database unavailable");
+        return "online";
+      })(),
+
+      // 3. Cloudflare AI configuration
+      (async () => {
+        if (!CLOUDFLARE_ACCOUNT_ID || !CLOUDFLARE_API_TOKEN) {
+          throw new Error("Not configured");
+        }
+        return "configured";
+      })(),
+
+      // 4. MY HELLO SEARCH
+      (async () => {
+        const response = await fetchWithTimeout(
+          SEARCH_URL + "/search?q=healthcheck&format=json",
+          { headers: { Accept: "application/json" } },
+          15000
+        );
+
+        if (!response.ok) throw new Error("Search unavailable");
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.results)) {
+          throw new Error("Invalid search response");
+        }
+
+        return "online";
+      })()
+    ]);
+
+    const names = [
+      "gemini",
+      "supabase",
+      "cloudflare",
+      "search"
+    ];
+
+    const services = {};
+
+    checks.forEach((result, index) => {
+      services[names[index]] = {
+        status: result.status === "fulfilled"
+          ? result.value
+          : "offline"
+      };
+    });
+
+    const report = {
+      success: true,
+      app: "MY HELLO AI",
+      region: "Oregon",
+      checkedAt: new Date().toISOString(),
+      services
+    };
+
+    healthCache = report;
+    healthCacheTime = Date.now();
+
+    res.json(report);
+
+  } catch (error) {
+    console.error("Health monitoring error:", error.message);
+
+    res.status(500).json({
+      success: false,
+      error: "Health monitoring failed."
+    });
+  }
+});
+
 // ---------------- CREATE CONVERSATION ----------------
 
 app.post("/conversations", async (req, res) => {
