@@ -1167,6 +1167,15 @@ RESPONSE INTELLIGENCE RULES:
 PREVIOUS CONVERSATION:
 ${previousChat}
 
+SMART FOLLOW-UP UNDERSTANDING:
+- Treat short messages like "aur batao", "continue", "why", "kyun", "example do", and "explain more" as follow-ups to the relevant previous conversation.
+- Identify what "it", "this", "that", and similar words refer to using the previous conversation.
+- If the user asks for a shorter answer, summarize the previous topic.
+- If the user asks for another language, explain the same topic in that language.
+- Do not restart the topic unnecessarily.
+- If there are multiple possible topics, ask one brief clarification question.
+- Never assume a follow-up refers to an unrelated topic.
+                                          
 CURRENT USER MESSAGE:
 ${message}
 
