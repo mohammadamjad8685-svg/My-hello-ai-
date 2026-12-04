@@ -331,6 +331,7 @@ async function uploadGalleryImage(userId, prompt, base64Image) {
   }
 }
 
+
 async function createGallerySignedUrl(filePath) {
   const encodedPath = filePath
     .split("/")
@@ -338,32 +339,47 @@ async function createGallerySignedUrl(filePath) {
     .join("/");
 
   const response = await fetchWithTimeout(
-    SUPABASE_URL +
+    SUPABASE_URL.replace(/\/$/, "") +
     "/storage/v1/object/sign/ai-gallery/" +
     encodedPath,
     {
       method: "POST",
       headers: {
-  apikey: SUPABASE_KEY,
-  ...(SUPABASE_KEY.startsWith("sb_secret_")
-    ? {}
-    : { Authorization: "Bearer " + SUPABASE_KEY }),
-  "Content-Type": "application/json"
-},
+        apikey: SUPABASE_KEY,
+        ...(SUPABASE_KEY.startsWith("sb_secret_")
+          ? {}
+          : { Authorization: "Bearer " + SUPABASE_KEY }),
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({ expiresIn: 3600 })
     }
   );
 
   if (!response.ok) {
-    throw new Error("Signed URL failed: " + await response.text());
+    throw new Error(
+      "Signed URL failed: " + await response.text()
+    );
   }
 
   const data = await response.json();
+  const signedURL = data.signedURL;
 
-  return data.signedURL.startsWith("http")
-    ? data.signedURL
-    : SUPABASE_URL + data.signedURL;
+  if (!signedURL) {
+    throw new Error("Supabase signed URL missing");
+  }
+
+  if (signedURL.startsWith("http")) {
+    return signedURL;
+  }
+
+  if (signedURL.startsWith("/storage/v1/")) {
+    return SUPABASE_URL.replace(/\/$/, "") + signedURL;
+  }
+
+  return SUPABASE_URL.replace(/\/$/, "") +
+    "/storage/v1" + signedURL;
 }
+
 
 // ---------------- OLD MEMORY ----------------
 
