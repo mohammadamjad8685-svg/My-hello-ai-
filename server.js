@@ -1184,7 +1184,36 @@ try {
   });
 
   data = await response.json();
+if (!response.ok) {
+  console.error("Gemini API error:", {
+    status: response.status,
+    error: data
+  });
 
+  if (response.status === 429) {
+    return res.status(429).json({
+      reply: "Gemini API par abhi bahut requests hain. Thodi der baad try karein."
+    });
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    return res.status(response.status).json({
+      reply: "Gemini API access problem hai. API key aur access settings check karein."
+    });
+  }
+
+  return res.status(502).json({
+    reply: "Gemini API abhi response nahi de pa rahi. Thodi der baad try karein."
+  });
+}
+
+reply = extractReply(data);
+
+if (!reply) {
+  return res.status(500).json({
+    reply: "AI se response nahi mila."
+  });
+}
 } finally {
   clearTimeout(geminiTimeout);
 }
