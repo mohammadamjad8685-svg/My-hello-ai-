@@ -1165,36 +1165,29 @@ const geminiController = new AbortController();
 const geminiTimeout = setTimeout(() => {
   geminiController.abort();
 }, 30000);
-      const response = await fetch(GEMINI_URL, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "x-goog-api-key": GEMINI_API_KEY
-  },
-  body: JSON.stringify({
-    model: GEMINI_MODEL,
-    input: prompt
-  }),
-  signal: geminiController.signal
-});
 
-      const data = await response.json();
+let response;
+let data;
 
-      if (!response.ok) {
-        console.error("Gemini error:", data);
-        return res.status(500).json({
-          reply: "Gemini API error. Render logs check karo."
-        });
-      }
+try {
+  response = await fetch(GEMINI_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      model: GEMINI_MODEL,
+      input: prompt
+    }),
+    signal: geminiController.signal
+  });
 
-      reply = extractReply(data);
+  data = await response.json();
 
-      if (!reply) {
-        return res.status(500).json({
-          reply: "AI se response nahi mila."
-        });
-      }
-
+} finally {
+  clearTimeout(geminiTimeout);
+}
       // Attach exact source URLs from search results
       if (webSearch && searchResults.length) {
         const sourceList = searchResults.map((item, index) =>
