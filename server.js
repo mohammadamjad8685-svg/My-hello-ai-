@@ -503,6 +503,132 @@ function extractReply(data) {
     .trim();
 }
 
+// ---------------- DOCUMENT READER ----------------
+
+app.post(
+  "/read-document",
+  documentUpload.single("document"),
+  async (req, res) => {
+    try {
+      const userId = req.body.userId;
+
+      if (!checkUserId(userId)) {
+        return res.status(400).json({
+          error: "Invalid user ID."
+        });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({
+          error: "Please upload a PDF or TXT file."
+        });
+      }
+
+      const fileName = req.file.originalname.toLowerCase();
+      let extractedText = "";
+
+      if (fileName.endsWith(".pdf")) {
+        if (req.file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+          return res.status(400).json({
+            error: "Invalid PDF file."
+          });
+        }
+
+        const pdfData = await pdfParse(req.file.buffer);
+        extractedText = pdfData.text || "";
+
+      } else if (fileName.endsWith(".txt")) {
+        extractedText = req.file.buffer.toString("utf8");
+      }
+
+      extractedText = extractedText
+        .replace(/\u0000/g, "")
+        .trim();
+
+      if (!extractedText) {
+        return res.status(400).json({
+          error: "No readable text found in this document."
+        });
+      }
+
+      if (extractedText.length > 45000) {
+        extractedText = extractedText.slice(0, 45000);
+      }
+
+      const question = typeof req.body.question === "string"
+        ? req.body.question.trim().slice(0, 1500)
+        : "";
+
+      const prompt = `
+You are MY HELLO AI Document Reader.
+
+The user has uploaded a document.
+
+DOCUMENT CONTENT:
+${extractedText}
+
+USER REQUEST:
+${question || "Create a summary, important points and useful notes."}
+
+INSTRUCTIONS:
+- Answer using the supplied document.
+- Create a clear summary when requested.
+- Extract important points and useful notes.
+- Answer questions using document information.
+- Explain difficult topics in simple language.
+- Support Hindi, Hinglish, Telugu and English.
+- Do not invent information that is not in the document.
+- If the answer is not present in the document, say so.
+- Organize long answers with headings and bullet points.
+`;
+
+      const response = await fetchWithTimeout(GEMINI_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          model: GEMINI_MODEL,
+          input: prompt
+        })
+      }, 60000);
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Document Gemini error:", data);
+
+        return res.status(502).json({
+          error: "Gemini could not process this document."
+        });
+      }
+
+      const reply = extractReply(data);
+
+      if (!reply) {
+        return res.status(502).json({
+          error: "No answer received from Gemini."
+        });
+      }
+
+      res.json({
+        success: true,
+        fileName: req.file.originalname,
+        extractedCharacters: extractedText.length,
+        reply
+      });
+
+    } catch (error) {
+      console.error("Document Reader error:", error.message);
+
+      res.status(500).json({
+        error: "Document processing failed. Please try again."
+      });
+    }
+  }
+);
+
  // ---------------- AI IMAGE GENERATOR ----------------
 
 const CLOUDFLARE_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
