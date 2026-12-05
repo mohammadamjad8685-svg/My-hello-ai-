@@ -287,6 +287,56 @@ footer {
   <button id="sendButton" onclick="sendMessage()">Send</button>
 </div>
 
+<!-- DOCUMENT READER -->
+
+<section id="documentReader" style="
+  background:#131c30;
+  padding:16px;
+  border-radius:14px;
+  margin:16px 0;
+">
+  <h3>📚 AI DOCUMENT READER</h3>
+
+  <p>Upload PDF or TXT and ask MY HELLO AI.</p>
+
+  <input
+    type="file"
+    id="documentFile"
+    accept=".pdf,.txt,application/pdf,text/plain"
+  >
+
+  <textarea
+    id="documentQuestion"
+    placeholder="Summary banao ya apna question poochho..."
+    rows="4"
+    style="width:100%;margin-top:12px;"
+  ></textarea>
+
+  <button
+    id="documentReadButton"
+    onclick="readDocument()"
+    style="width:100%;margin-top:10px;"
+  >
+    📖 Read Document
+  </button>
+
+  <p id="documentStatus"></p>
+  <div id="documentResult" style="white-space:pre-wrap;overflow-wrap:anywhere;"></div>
+</section>
+
+<div class="controls">
+  <div class="controls">
+    <input
+      type="text"
+      id="imagePrompt"
+      placeholder="Describe an image to create..."
+    >
+    <button id="imageButton" onclick="generateImage()">
+      🎨 Generate Image
+    </button>
+  </div>
+</div>
+  
 <div class="controls">
   <div class="controls">
   <input
