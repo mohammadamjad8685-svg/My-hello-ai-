@@ -324,44 +324,42 @@ footer {
   <div id="documentResult" style="white-space:pre-wrap;overflow-wrap:anywhere;"></div>
 </section>
 
-<div class="controls">
+
+<section class="image-generator">
+  <h3>🎨 AI IMAGE GENERATOR</h3>
+  <p>Describe an image to create.</p>
+
   <div class="controls">
     <input
       type="text"
       id="imagePrompt"
       placeholder="Describe an image to create..."
     >
+
     <button id="imageButton" onclick="generateImage()">
       🎨 Generate Image
     </button>
   </div>
-</div>
-  
-<div class="controls">
-  <div class="controls">
-  <input
-    type="text"
-    id="imagePrompt"
-    placeholder="Describe an image to create..."
-  >
-  <button id="imageButton" onclick="generateImage()">
-    🎨 Generate Image
-  </button>
-</div>
 
-<div id="imageResult"></div>
-  <div id="gallerySection">
+  <div id="imageResult"></div>
+</section>
+
+<section id="gallerySection">
   <h3>🖼️ My Image Gallery</h3>
-  <button class="secondary"
-  onclick="alert('loadGallery status: ' + typeof loadGallery); if (typeof loadGallery === 'function') loadGallery();">
-  🔄 Refresh Gallery
+
+  <button class="secondary" onclick="loadGallery()">
+    🔄 Refresh Gallery
   </button>
+
   <div id="galleryGrid"></div>
-  </div>
+</section>
+
+<div class="controls">
   <button class="secondary" onclick="startVoice()">🎤 Voice</button>
   <button class="secondary" onclick="showHistory()">📜 History</button>
   <button class="secondary" onclick="newChat()">➕ New Chat</button>
 </div>
+  
 
 <button id="clearMemory" class="danger" onclick="clearMemory()">
   🗑️ Clear Old Smart Memory
