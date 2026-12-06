@@ -581,7 +581,9 @@ INSTRUCTIONS:
 - If the answer is not present in the document, say so.
 - Organize long answers with headings and bullet points.
 `;
-
+console.log("DOCUMENT GEMINI URL:", GEMINI_URL);
+console.log("DOCUMENT GEMINI MODEL:", GEMINI_MODEL);
+console.log("DOCUMENT GEMINI KEY PRESENT:", !!GEMINI_API_KEY);
       const response = await fetchWithTimeout(GEMINI_URL, {
         method: "POST",
         headers: {
