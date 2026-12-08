@@ -599,7 +599,10 @@ console.log("DOCUMENT GEMINI KEY PRESENT:", !!GEMINI_API_KEY);
       const data = await response.json();
 
       if (!response.ok) {
-        console.error("Document Gemini error:", data);
+        console.error("Document Gemini error:", {
+  status: response.status,
+  data: data
+});
 
         return res.status(502).json({
           error: "Gemini could not process this document."
