@@ -1528,7 +1528,27 @@ for (let attempt = 0; attempt < 3; attempt++) {
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
+// DOCUMENT UPLOAD ERROR HANDLER
+app.use((error, req, res, next) => {
+  if (error instanceof multer.MulterError) {
+    const message =
+      error.code === "LIMIT_FILE_SIZE"
+        ? "File size 8 MB se kam honi chahiye."
+        : "Document upload nahi ho paya.";
 
+    return res.status(400).json({ error: message });
+  }
+
+  if (error.message === "Only PDF and TXT files are allowed.") {
+    return res.status(400).json({ error: error.message });
+  }
+
+  console.error("Server error:", error.message);
+
+  return res.status(500).json({
+    error: "Server mein problem aayi. Dobara try karein."
+  });
+});
 app.listen(PORT, () => {
   console.log(
     "MY HELLO AI Advanced server running on " + PORT
