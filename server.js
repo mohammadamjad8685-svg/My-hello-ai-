@@ -1224,11 +1224,13 @@ app.post("/chat", async (req, res) => {
 
 if (webSearch) {
   try {
-    try {
-      searchResults = await searchMyHello(message);
-    } catch (error) {
-      console.error("MY HELLO SEARCH error:", error.message);
-    }
+  try {
+    searchResults = await searchMyHello(message);
+  } catch (error) {
+    searchError = error.message;
+    console.error("MY HELLO SEARCH error:", searchError);
+  }
+  }
 
     const isNewsQuery =
       /\b(news|latest|today|international|technology|breaking|aaj|khabar)\b/i.test(message);
