@@ -1224,34 +1224,34 @@ app.post("/chat", async (req, res) => {
 
 if (webSearch) {
   try {
-  try {
     searchResults = await searchMyHello(message);
   } catch (error) {
     searchError = error.message;
     console.error("MY HELLO SEARCH error:", searchError);
   }
-  }
 
-    const isNewsQuery =
-      /\b(news|latest|today|international|technology|breaking|aaj|khabar)\b/i.test(message);
+  const isNewsQuery =
+    /\b(news|latest|today|international|technology|breaking|aaj|khabar)\b/i.test(message);
 
-    if (searchResults.length === 0 && isNewsQuery) {
-      console.log("Trying Google News RSS backup...");
+  if (searchResults.length === 0 && isNewsQuery) {
+    console.log("Trying Google News RSS backup...");
+
+    try {
       searchResults = await searchGoogleNews(message);
       console.log(
         "Google News RSS results found:",
         searchResults.length
       );
+    } catch (error) {
+      searchError = error.message;
+      console.error("Google News RSS backup error:", searchError);
     }
-
-    console.log(
-      "TOTAL SEARCH results found:",
-      searchResults.length
-    );
-  } catch (error) {
-    searchError = error.message;
-    console.error("Search backup error:", searchError);
   }
+
+  console.log(
+    "TOTAL SEARCH results found:",
+    searchResults.length
+  );
 }
 
 
