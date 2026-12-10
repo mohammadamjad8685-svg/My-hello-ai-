@@ -591,9 +591,22 @@ console.log("DOCUMENT GEMINI KEY PRESENT:", !!GEMINI_API_KEY);
           "x-goog-api-key": GEMINI_API_KEY
         },
         body: JSON.stringify({
-          model: GEMINI_MODEL,
-          input: prompt
-        })
+  model: GEMINI_MODEL,
+
+  input: hasImage
+    ? [
+        {
+          type: "text",
+          text: prompt
+        },
+        {
+          type: "image",
+          data: image.data,
+          mime_type: image.mimeType
+        }
+      ]
+    : prompt
+}),
       }, 60000);
 
       const data = await response.json();
