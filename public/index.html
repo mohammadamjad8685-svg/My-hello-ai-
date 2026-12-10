@@ -728,7 +728,15 @@ async function newChat() {
   statusText.textContent = "➕ New chat ready";
   input.focus();
 }
+function isImageGenerationRequest(message) {
+  const english =
+    /(generate|create|draw|make|design).{0,60}(image|picture|photo|art|illustration)|(image|picture|photo|art|illustration).{0,60}(generate|create|draw|make|design)/i;
 
+  const hindi =
+    /(image|tasveer|तस्वीर|फोटो|चित्र).{0,50}(bana|banao|banado|बना|बनाओ|बना दो)|(bana|banao|banado|बना|बनाओ|बना दो).{0,50}(image|tasveer|तस्वीर|फोटो|चित्र)/i;
+
+  return english.test(message) || hindi.test(message);
+      }
 async function sendMessage() {
   const message = input.value.trim();
 
