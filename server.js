@@ -1162,9 +1162,6 @@ const hasImage = Boolean(image);
 const storedUserMessage = message
   ? message + (hasImage ? "\n[Photo attached]" : "")
   : "[Photo attached] Please analyze this photo.";
-const image = req.body.image || null;
-
-const hasImage = Boolean(image);
 
 if (hasImage) {
   const allowedMimeTypes = [
