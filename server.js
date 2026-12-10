@@ -1517,7 +1517,7 @@ for (let attempt = 0; attempt < 3; attempt++) {
         ])
       });
 
-      const title = message.slice(0, 45);
+      const title = (message || "Photo question").slice(0, 45);
 
       await databaseRequest(
         "conversations?id=eq." + encodeURIComponent(conversationId) +
