@@ -306,7 +306,40 @@ footer {
 </div>
 
 <div id="chat"></div>
+<!-- CHAT PHOTO UPLOAD -->
 
+<div class="photo-controls">
+  <button
+    type="button"
+    class="secondary"
+    id="photoButton"
+    onclick="document.getElementById('chatPhoto').click()"
+  >
+    📎 Upload Photo
+  </button>
+
+  <input
+    type="file"
+    id="chatPhoto"
+    accept="image/jpeg,image/png,image/webp"
+    hidden
+    onchange="handleChatPhoto(event)"
+  >
+</div>
+
+<div id="photoPreview">
+  <img id="previewImage" alt="Selected photo">
+
+  <div id="previewName"></div>
+
+  <button
+    type="button"
+    class="danger"
+    onclick="removeChatPhoto()"
+  >
+    ✖ Remove Photo
+  </button>
+</div>
 <label class="search-option">
   <input type="checkbox" id="webSearch">
   🌐 Internet Search (Google Search)
