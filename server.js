@@ -1177,7 +1177,7 @@ if (hasImage) {
       });
     }
 
-    if (!message || message.length > 6000) {
+    if ((!message && !hasImage) || message.length > 6000) {
       return res.status(400).json({
         reply: "Message empty hai ya bahut lamba hai."
       });
