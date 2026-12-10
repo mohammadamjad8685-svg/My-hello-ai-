@@ -1536,7 +1536,7 @@ for (let attempt = 0; attempt < 3; attempt++) {
 
     } else {
       history.push(
-        { role: "user", content: message, timestamp },
+        { role: "user", content: storedUserMessage, timestamp },
         { role: "assistant", content: reply, timestamp }
       );
 
