@@ -464,7 +464,75 @@ if (!userId ||
 
 let activeConversationId = null;
 let conversationHistory = [];
+// ---------------- CHAT IMAGE UPLOAD ----------------
 
+let selectedImage = null;
+
+function handleChatPhoto(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    alert("Only JPG, PNG and WEBP images allowed.");
+    event.target.value = "";
+    return;
+  }
+
+  if (file.size > 6 * 1024 * 1024) {
+    alert("Photo size 6 MB se kam honi chahiye.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    const dataUrl = reader.result;
+
+    if (typeof dataUrl !== "string" || !dataUrl.includes(",")) {
+      alert("Photo read nahi ho payi.");
+      event.target.value = "";
+      return;
+    }
+
+    selectedImage = {
+      data: dataUrl.split(",")[1],
+      mimeType: file.type,
+      preview: dataUrl,
+      name: file.name
+    };
+
+    document.getElementById("previewImage").src = dataUrl;
+
+    document.getElementById("previewName").textContent =
+      file.name;
+
+    document.getElementById("photoPreview").style.display = "block";
+  };
+
+  reader.onerror = () => {
+    alert("Photo read karne mein error aaya.");
+    event.target.value = "";
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function removeChatPhoto() {
+  selectedImage = null;
+
+  document.getElementById("chatPhoto").value = "";
+  document.getElementById("previewImage").src = "";
+  document.getElementById("previewName").textContent = "";
+  document.getElementById("photoPreview").style.display = "none";
+}
 const chat = document.getElementById("chat");
 const input = document.getElementById("message");
 const sendButton = document.getElementById("sendButton");
