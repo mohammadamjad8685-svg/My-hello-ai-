@@ -1388,9 +1388,21 @@ for (let attempt = 0; attempt < 3; attempt++) {
         "x-goog-api-key": GEMINI_API_KEY
       },
       body: JSON.stringify({
-        model: GEMINI_MODEL,
-        input: prompt
-      }),
+  model: GEMINI_MODEL,
+  input: hasImage
+    ? [
+        {
+          type: "text",
+          text: prompt
+        },
+        {
+          type: "image",
+          data: image.data,
+          mime_type: image.mimeType
+        }
+      ]
+    : prompt
+}),
       signal: geminiController.signal
     });
 
