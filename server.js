@@ -1296,7 +1296,7 @@ if (webSearch) {
     let reply = "";
 
     // Do not invent information when search fails
-    if (webSearch && searchResults.length === 0) {
+    if (webSearch && searchResults.length === 0 && !hasImage) {
       reply = searchError
         ? "Maaf kijiye, MY HELLO SEARCH abhi connect nahi ho pa raha. Search service ne error diya. Thodi der baad dobara try karein."
         : "Is query ke liye MY HELLO SEARCH ko koi usable result nahi mila. Aap doosre keywords se search karke dekhein.";
