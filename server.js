@@ -1376,7 +1376,7 @@ SMART FOLLOW-UP UNDERSTANDING:
 - Never assume a follow-up refers to an unrelated topic.
                                           
 CURRENT USER MESSAGE:
-${message}
+${message || "Please analyze the uploaded photo. Describe what you can see and answer helpfully."}
 
 Reply as MY HELLO AI:
 `;
