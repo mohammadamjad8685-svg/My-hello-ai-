@@ -1142,8 +1142,31 @@ app.post("/chat", async (req, res) => {
     const userId = req.body.userId;
 
     const message = typeof req.body.message === "string"
-      ? req.body.message.trim()
-      : "";
+  ? req.body.message.trim()
+  : "";
+
+const image = req.body.image || null;
+
+const hasImage = Boolean(image);
+
+if (hasImage) {
+  const allowedMimeTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp"
+  ];
+
+  if (
+    typeof image.data !== "string" ||
+    !allowedMimeTypes.includes(image.mimeType) ||
+    image.data.length > 8 * 1024 * 1024 ||
+    !/^[A-Za-z0-9+/]*={0,2}$/.test(image.data)
+  ) {
+    return res.status(400).json({
+      reply: "Image invalid hai ya bahut badi hai."
+    });
+  }
+}
 
     const webSearch = req.body.webSearch === true;
     const conversationId = req.body.conversationId || null;
