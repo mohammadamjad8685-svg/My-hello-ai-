@@ -732,16 +732,39 @@ async function newChat() {
 async function sendMessage() {
   const message = input.value.trim();
 
-  if (!message || sendButton.disabled) return;
+  if ((!message && !selectedImage) || sendButton.disabled) {
+    return;
+  }
 
   const searchEnabled =
     document.getElementById("webSearch").checked;
 
+  const imageToSend = selectedImage;
+
   sendButton.disabled = true;
+
+  const photoButton = document.getElementById("photoButton");
+  photoButton.disabled = true;
 
   const timestamp = new Date().toISOString();
 
-  displayMessage("user", message, timestamp);
+  const userMessage = message ||
+    "Please analyze this photo.";
+
+  const userBubble = displayMessage(
+    "user",
+    userMessage,
+    timestamp
+  );
+
+  if (imageToSend) {
+    const photo = document.createElement("img");
+    photo.src = imageToSend.preview;
+    photo.alt = "Uploaded photo";
+    photo.className = "photo-message";
+    userBubble.appendChild(photo);
+  }
+
   input.value = "";
 
   const loading = displayMessage(
@@ -750,19 +773,27 @@ async function sendMessage() {
   );
 
   try {
-    // Create a separate conversation for the first message
     if (!activeConversationId) {
       await createConversation();
     }
 
     const data = await apiRequest("/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify({
         userId,
         conversationId: activeConversationId,
         message,
-        webSearch: searchEnabled
+        webSearch: searchEnabled,
+
+        image: imageToSend
+          ? {
+              data: imageToSend.data,
+              mimeType: imageToSend.mimeType
+            }
+          : null
       })
     });
 
@@ -774,13 +805,31 @@ async function sendMessage() {
 
     const time = document.createElement("span");
     time.className = "time";
-    time.textContent = new Date(replyTime).toLocaleString("en-IN");
+    time.textContent =
+      new Date(replyTime).toLocaleString("en-IN");
+
     loading.appendChild(time);
 
+    const savedUserMessage = message
+      ? message + (imageToSend ? "\n[Photo attached]" : "")
+      : "[Photo attached] Please analyze this photo.";
+
     conversationHistory.push(
-      { role: "user", content: message, timestamp },
-      { role: "assistant", content: reply, timestamp: replyTime }
+      {
+        role: "user",
+        content: savedUserMessage,
+        timestamp
+      },
+      {
+        role: "assistant",
+        content: reply,
+        timestamp: replyTime
+      }
     );
+
+    if (imageToSend) {
+      removeChatPhoto();
+    }
 
     statusText.textContent = searchEnabled
       ? "🧠 Conversation saved • Search response requested"
@@ -790,9 +839,12 @@ async function sendMessage() {
 
   } catch (error) {
     loading.querySelector("div").textContent = error.message;
+
     statusText.textContent = "Connection error";
   } finally {
     sendButton.disabled = false;
+    photoButton.disabled = false;
+
     chat.scrollTop = chat.scrollHeight;
     input.focus();
   }
