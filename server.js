@@ -1157,7 +1157,9 @@ app.post("/chat", async (req, res) => {
     const message = typeof req.body.message === "string"
   ? req.body.message.trim()
   : "";
-
+const storedUserMessage = message
+  ? message + (hasImage ? "\n[Photo attached]" : "")
+  : "[Photo attached] Please analyze this photo.";
 const image = req.body.image || null;
 
 const hasImage = Boolean(image);
