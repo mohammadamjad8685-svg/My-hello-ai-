@@ -1506,7 +1506,7 @@ for (let attempt = 0; attempt < 3; attempt++) {
             conversation_id: conversationId,
             user_id: userId,
             role: "user",
-            content: message
+            content: storedUserMessage
           },
           {
             conversation_id: conversationId,
