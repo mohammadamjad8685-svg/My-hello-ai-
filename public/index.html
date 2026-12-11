@@ -728,24 +728,23 @@ async function newChat() {
   statusText.textContent = "➕ New chat ready";
   input.focus();
 }
+  
 
 function isImageGenerationRequest(message) {
   const text = message.trim().toLowerCase();
 
   if (!text) return false;
 
-  // 1. Genuine capability questions
-  const capabilityQuestion =
-    /^(kya\s+(tum|aap)\b|can\s+you\b|could\s+you\b|are\s+you\s+able\b|क्या\s+(तुम|आप))/i;
+  // 1. Questions should always get text replies
+  const questionPatterns = [
+    /^(kya|kaise|kyun|kab|kahan|kaun|what|how|why|when|where|which)\b/i,
+    /\?$/,
+    /\b(sakte ho|sakta ho|sakti ho|can you|could you|able to)\b/i,
+    /\b(kiya hai|kiya tha|kar sakte|generate kiya|bana diya|banayi hai)\b/i,
+    /क्या|कैसे|क्यों|कब|कहाँ|कौन/
+  ];
 
-  const personalRequest =
-    /\b(mere\s+liye|hamare\s+liye|for\s+me|for\s+us)\b/i;
-
-  // Capability question without a personal image request
-  if (
-    capabilityQuestion.test(text) &&
-    !personalRequest.test(text)
-  ) {
+  if (questionPatterns.some(pattern => pattern.test(text))) {
     return false;
   }
 
@@ -753,13 +752,12 @@ function isImageGenerationRequest(message) {
   const englishCommand =
     /\b(generate|create|draw|make|design)\b.{0,80}\b(image|images|picture|pictures|photo|photos|art|illustration|wallpaper)\b|\b(image|images|picture|pictures|photo|photos|art|illustration|wallpaper)\b.{0,80}\b(generate|create|draw|make|design)\b/i;
 
-  // 3. Hindi and Hinglish image commands
+  // 3. Hindi and Hinglish image generation commands
   const hindiCommand =
     /\b(banao|banado|bana\s+do|bana\s+kar\s+do|taiyar\s+karo)\b|बनाओ|बना\s+दो|बनाकर\s+दो|तैयार\s+करो/i;
 
   return englishCommand.test(text) || hindiCommand.test(text);
-  }
-  
+      }
   
 
 async function sendMessage() {
