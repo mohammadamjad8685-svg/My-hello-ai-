@@ -1107,8 +1107,11 @@ async function generateImage() {
     const data = await apiRequest("/generate-image", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt, userId })
-    });
+      body: JSON.stringify({
+  prompt: message,
+  userId,
+  conversationId: activeConversationId
+})
 
     if (!data.success || !data.image) {
       throw new Error("Image nahi mili.");
