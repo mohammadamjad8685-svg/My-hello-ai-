@@ -728,15 +728,41 @@ async function newChat() {
   statusText.textContent = "➕ New chat ready";
   input.focus();
 }
+
 function isImageGenerationRequest(message) {
-  const english =
-    /(generate|create|draw|make|design).{0,60}(image|picture|photo|art|illustration)|(image|picture|photo|art|illustration).{0,60}(generate|create|draw|make|design)/i;
+  const text = message.trim().toLowerCase();
 
-  const hindi =
-    /(image|tasveer|तस्वीर|फोटो|चित्र).{0,50}(bana|banao|banado|बना|बनाओ|बना दो)|(bana|banao|banado|बना|बनाओ|बना दो).{0,50}(image|tasveer|तस्वीर|फोटो|चित्र)/i;
+  if (!text) return false;
 
-  return english.test(message) || hindi.test(message);
-      }
+  // 1. Capability questions: answer with text
+  const capabilityQuestion =
+    /^(?=.*\b(image|images|picture|pictures|photo|photos|art|tasveer|tasveerein|फोटो|तस्वीर|तस्वीरें|चित्र)\b)(?=.*\b(generate|create|draw|make|design|bana|banao|banate|sakte|sakta|kar|can|could|able|हो|सकते|सकता)\b).*(\?|$)/i;
+
+  const capabilityHindi =
+    /(kya\s+tum|tum\s+.*(sakte|sakta)\s+ho|kya\s+aap|aap\s+.*(sakte|sakta)\s+hain|क्या\s+तुम|क्या\s+आप)/i;
+
+  const howToQuestion =
+    /^(how|what|why|when|where|which|kaise|kaisa|kyun|किस तरह|कैसे|क्या होता)/i;
+
+  if (
+    (capabilityQuestion.test(text) &&
+      !/\b(of|showing|with|wala|wali|का|की|वाला|वाली)\b/i.test(text)) ||
+    capabilityHindi.test(text) ||
+    howToQuestion.test(text)
+  ) {
+    return false;
+  }
+
+  // 2. Clear image generation commands
+  const englishCommand =
+    /\b(generate|create|draw|make|design)\b.{0,60}\b(image|picture|photo|art|illustration|wallpaper)\b|\b(image|picture|photo|art|illustration|wallpaper)\b.{0,60}\b(generate|create|draw|make|design)\b/i;
+
+  const hindiCommand =
+    /\b(banao|banado|bana do|bana kar do|taiyar karo|तैयार करो|बनाओ|बना दो|बनाकर दो)\b/i;
+
+  return englishCommand.test(text) || hindiCommand.test(text);
+}
+  
 
 async function sendMessage() {
   const message = input.value.trim();
