@@ -734,34 +734,32 @@ function isImageGenerationRequest(message) {
 
   if (!text) return false;
 
-  // 1. Capability questions: answer with text
+  // 1. Genuine capability questions
   const capabilityQuestion =
-    /^(?=.*\b(image|images|picture|pictures|photo|photos|art|tasveer|tasveerein|फोटो|तस्वीर|तस्वीरें|चित्र)\b)(?=.*\b(generate|create|draw|make|design|bana|banao|banate|sakte|sakta|kar|can|could|able|हो|सकते|सकता)\b).*(\?|$)/i;
+    /^(kya\s+(tum|aap)\b|can\s+you\b|could\s+you\b|are\s+you\s+able\b|क्या\s+(तुम|आप))/i;
 
-  const capabilityHindi =
-    /(kya\s+tum|tum\s+.*(sakte|sakta)\s+ho|kya\s+aap|aap\s+.*(sakte|sakta)\s+hain|क्या\s+तुम|क्या\s+आप)/i;
+  const personalRequest =
+    /\b(mere\s+liye|hamare\s+liye|for\s+me|for\s+us)\b/i;
 
-  const howToQuestion =
-    /^(how|what|why|when|where|which|kaise|kaisa|kyun|किस तरह|कैसे|क्या होता)/i;
-
+  // Capability question without a personal image request
   if (
-    (capabilityQuestion.test(text) &&
-      !/\b(of|showing|with|wala|wali|का|की|वाला|वाली)\b/i.test(text)) ||
-    capabilityHindi.test(text) ||
-    howToQuestion.test(text)
+    capabilityQuestion.test(text) &&
+    !personalRequest.test(text)
   ) {
     return false;
   }
 
-  // 2. Clear image generation commands
+  // 2. English image generation commands
   const englishCommand =
-    /\b(generate|create|draw|make|design)\b.{0,60}\b(image|picture|photo|art|illustration|wallpaper)\b|\b(image|picture|photo|art|illustration|wallpaper)\b.{0,60}\b(generate|create|draw|make|design)\b/i;
+    /\b(generate|create|draw|make|design)\b.{0,80}\b(image|images|picture|pictures|photo|photos|art|illustration|wallpaper)\b|\b(image|images|picture|pictures|photo|photos|art|illustration|wallpaper)\b.{0,80}\b(generate|create|draw|make|design)\b/i;
 
+  // 3. Hindi and Hinglish image commands
   const hindiCommand =
-    /\b(banao|banado|bana do|bana kar do|taiyar karo|तैयार करो|बनाओ|बना दो|बनाकर दो)\b/i;
+    /\b(banao|banado|bana\s+do|bana\s+kar\s+do|taiyar\s+karo)\b|बनाओ|बना\s+दो|बनाकर\s+दो|तैयार\s+करो/i;
 
   return englishCommand.test(text) || hindiCommand.test(text);
-}
+  }
+  
   
 
 async function sendMessage() {
