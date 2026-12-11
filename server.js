@@ -648,11 +648,27 @@ app.post("/generate-image", async (req, res) => {
     }
 
     const userId = req.body.userId;
+    const conversationId = req.body.conversationId || null;
 
     if (!checkUserId(userId)) {
       return res.status(400).json({
         error: "Valid user ID required."
       });
+    }
+
+    // Verify conversation ownership
+    if (conversationId) {
+      if (!checkConversationId(conversationId)) {
+        return res.status(400).json({
+          error: "Conversation ID invalid."
+        });
+      }
+
+      if (!await ownsConversation(conversationId, userId)) {
+        return res.status(404).json({
+          error: "Conversation not found."
+        });
+      }
     }
 
     const prompt = typeof req.body.prompt === "string"
@@ -683,11 +699,13 @@ app.post("/generate-image", async (req, res) => {
 
     if (!response.ok || !data.result?.image) {
       console.error("Cloudflare error:", data.errors || data);
+
       return res.status(502).json({
         error: "Image generation failed."
       });
     }
 
+    // Save generated image in Gallery
     const savedImage = await uploadGalleryImage(
       userId,
       prompt,
@@ -697,6 +715,71 @@ app.post("/generate-image", async (req, res) => {
     const signedURL = await createGallerySignedUrl(
       savedImage.file_path
     );
+
+    const timestamp = new Date().toISOString();
+
+    const assistantMessage =
+      "[Image generated successfully and saved in Gallery.]";
+
+    // Save image generation record in conversation
+    if (conversationId) {
+      await databaseRequest("conversation_messages", {
+        method: "POST",
+        headers: {
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify([
+          {
+            conversation_id: conversationId,
+            user_id: userId,
+            role: "user",
+            content: prompt
+          },
+          {
+            conversation_id: conversationId,
+            user_id: userId,
+            role: "assistant",
+            content: assistantMessage
+          }
+        ])
+      });
+
+      await databaseRequest(
+        "conversations?id=eq." +
+        encodeURIComponent(conversationId) +
+        "&user_id=eq." +
+        encodeURIComponent(userId),
+        {
+          method: "PATCH",
+          headers: {
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({
+            title: prompt.slice(0, 45),
+            updated_at: timestamp
+          })
+        }
+      );
+
+    } else {
+      // Save in legacy memory when no conversation is active
+      const history = await loadMemory(userId);
+
+      history.push(
+        {
+          role: "user",
+          content: prompt,
+          timestamp
+        },
+        {
+          role: "assistant",
+          content: assistantMessage,
+          timestamp
+        }
+      );
+
+      await saveMemory(userId, history.slice(-100));
+    }
 
     res.json({
       success: true,
@@ -717,6 +800,7 @@ app.post("/generate-image", async (req, res) => {
     });
   }
 });
+
 
  
  // ---------------- IMAGE GALLERY ROUTES ----------------
