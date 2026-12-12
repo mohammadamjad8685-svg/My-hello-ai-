@@ -823,7 +823,7 @@ async function sendMessage() {
   prompt: message,
   userId: userId,
   conversationId: activeConversationId
-})
+}) });
 
       if (!data.success || !data.image) {
         throw new Error(
