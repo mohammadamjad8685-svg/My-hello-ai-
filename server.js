@@ -1079,7 +1079,8 @@ app.post("/conversations", async (req, res) => {
 app.get("/conversations", async (req, res) => {
   try {
     const userId = req.query.userId;
-
+console.log("CONVERSATION USER ID:", userId);
+console.log("USER ID VALID:", checkUserId(userId));
     if (!checkUserId(userId)) {
       return res.status(400).json({ error: "Invalid user ID" });
     }
