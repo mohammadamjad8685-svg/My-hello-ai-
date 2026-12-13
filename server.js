@@ -537,7 +537,7 @@ async function loadRelevantPastConversations(
       item.conversation_id === currentConversationId ||
       !conversationMap.has(item.conversation_id)
     ) continue;
-
+if (item.role !== "user") continue;
     const searchable = (item.content || "").toLowerCase();
     let score = 0;
 
