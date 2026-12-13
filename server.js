@@ -493,6 +493,90 @@ async function ownsConversation(conversationId, userId) {
   return rows.length > 0;
 }
 
+async function loadRelevantPastConversations(
+  userId,
+  currentConversationId,
+  question
+) {
+  const conversations = await databaseRequest(
+    "conversations?select=id,title,created_at,updated_at" +
+    "&user_id=eq." + encodeURIComponent(userId) +
+    "&order=updated_at.desc&limit=100"
+  );
+
+  const messages = await databaseRequest(
+    "conversation_messages?select=conversation_id,role,content,created_at" +
+    "&user_id=eq." + encodeURIComponent(userId) +
+    "&order=created_at.desc&limit=500"
+  );
+
+  const stopWords = new Set([
+    "what", "which", "when", "where", "who", "why",
+    "how", "the", "and", "for", "was", "were",
+    "hai", "tha", "thi", "the", "mein", "mera",
+    "meri", "mere", "tum", "tumne", "kya", "ka",
+    "ki", "ke", "ko", "me", "bataya", "batao",
+    "conversation", "chat", "please", "tell"
+  ]);
+
+  const terms = (question.toLowerCase().match(
+    /[a-zA-Z0-9\u0900-\u097F]{3,}/g
+  ) || []).filter(word => !stopWords.has(word));
+
+  if (!terms.length) return [];
+
+  const conversationMap = new Map(
+    conversations.map(item => [item.id, item])
+  );
+
+  const grouped = new Map();
+
+  for (const item of messages) {
+    if (
+      item.conversation_id === currentConversationId ||
+      !conversationMap.has(item.conversation_id)
+    ) continue;
+
+    const content = item.content || "";
+    const searchable = content.toLowerCase();
+
+    let score = 0;
+
+    for (const term of terms) {
+      if (searchable.includes(term)) score += 2;
+    }
+
+    if (score === 0) continue;
+
+    if (!grouped.has(item.conversation_id)) {
+      grouped.set(item.conversation_id, {
+        conversation: conversationMap.get(item.conversation_id),
+        score: 0,
+        messages: []
+      });
+    }
+
+    const group = grouped.get(item.conversation_id);
+    group.score += score;
+    group.messages.push(item);
+  }
+
+  return Array.from(grouped.values())
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map(group => ({
+      title: group.conversation.title || "Untitled conversation",
+      date: group.conversation.created_at,
+      messages: group.messages
+        .slice(0, 8)
+        .reverse()
+        .map(item => ({
+          role: item.role,
+          content: item.content
+        }))
+    }));
+}
+
 function extractReply(data) {
   return (data.steps || [])
     .filter(step => step.type === "model_output")
