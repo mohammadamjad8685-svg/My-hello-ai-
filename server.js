@@ -1406,43 +1406,35 @@ if (hasImage) {
         ).join("\n")
       : "No saved memories yet.";
 
-    // Load recent messages from other conversations
-    let crossChatMessages = [];
+    
+    // Load relevant information from older conversations
+    let relevantPastConversations = [];
 
     try {
-      let crossChatQuery =
-        "conversation_messages?select=role,content,created_at,conversation_id" +
-        "&user_id=eq." + encodeURIComponent(userId);
-
-      if (conversationId) {
-        crossChatQuery +=
-          "&conversation_id=neq." +
-          encodeURIComponent(conversationId);
-      }
-
-      crossChatQuery +=
-        "&order=created_at.desc&limit=30";
-
-      const oldMessages = await databaseRequest(crossChatQuery);
-
-      crossChatMessages = oldMessages
-        .filter(item =>
-          item &&
-          ["user", "assistant"].includes(item.role) &&
-          typeof item.content === "string"
-        )
-        .reverse();
+      relevantPastConversations =
+        await loadRelevantPastConversations(
+          userId,
+          conversationId,
+          message
+        );
     } catch (error) {
       console.error(
-        "Cross-chat history load error:",
+        "Advanced memory retrieval error:",
         error.message
       );
     }
 
-    const crossChatContext = crossChatMessages.map(item =>
-      (item.role === "user" ? "User: " : "MY HELLO AI: ") +
-      item.content.slice(0, 1000)
-    ).join("\n");
+    const crossChatContext = relevantPastConversations
+      .map((conversation, index) =>
+        `CONVERSATION ${index + 1}\n` +
+        `TITLE: ${conversation.title}\n` +
+        `DATE: ${conversation.date}\n` +
+        conversation.messages.map(item =>
+          (item.role === "user" ? "User: " : "MY HELLO AI: ") +
+          item.content.slice(0, 1000)
+        ).join("\n")
+      ).join("\n\n");
+      
     
     const previousChat = history.map(item =>
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
