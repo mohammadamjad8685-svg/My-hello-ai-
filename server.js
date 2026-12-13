@@ -1816,6 +1816,155 @@ await databaseRequest(
     }
 });
 
+// ---------------- AI CODING ASSISTANT ----------------
+
+app.post("/coding", async (req, res) => {
+  try {
+    if (!GEMINI_API_KEY) {
+      return res.status(500).json({
+        error: "Gemini API key missing."
+      });
+    }
+
+    const userId = req.body.userId;
+    const task = req.body.task;
+    const language = req.body.language;
+    const request = typeof req.body.request === "string"
+      ? req.body.request.trim()
+      : "";
+    const code = typeof req.body.code === "string"
+      ? req.body.code
+      : "";
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID."
+      });
+    }
+
+    const allowedTasks = [
+      "generate",
+      "fix",
+      "explain",
+      "improve"
+    ];
+
+    if (!allowedTasks.includes(task)) {
+      return res.status(400).json({
+        error: "Invalid coding task."
+      });
+    }
+
+    if (
+      !request ||
+      request.length > 5000 ||
+      code.length > 20000
+    ) {
+      return res.status(400).json({
+        error: "Request or code is too long."
+      });
+    }
+
+    if (["fix", "explain", "improve"].includes(task) && !code.trim()) {
+      return res.status(400).json({
+        error: "Please provide code first."
+      });
+    }
+
+    const taskInstructions = {
+      generate: "Generate complete working code for the user's request.",
+      fix: "Find errors in the supplied code and provide the corrected complete code. Explain the important fixes.",
+      explain: "Explain the supplied code step by step in simple language. Do not unnecessarily rewrite it.",
+      improve: "Improve the supplied code while preserving its existing functionality. Provide the complete improved code."
+    };
+
+    const prompt = `
+You are MY HELLO AI CODING ASSISTANT.
+
+CREATOR:
+Amjad created MY HELLO AI.
+Gemini powers this application.
+
+TASK:
+${taskInstructions[task]}
+
+PROGRAMMING LANGUAGE:
+${String(language || "Auto Detect").slice(0, 50)}
+
+USER REQUEST:
+${request}
+
+SUPPLIED CODE:
+${code || "No existing code supplied."}
+
+INSTRUCTIONS:
+- Understand the actual programming task.
+- Support HTML, CSS, JavaScript, Python, C++, Java and other common languages.
+- Generate complete code when requested.
+- When fixing code, preserve existing working functionality.
+- Explain errors and corrections clearly.
+- Never claim that code was executed or tested unless it actually was.
+- Do not expose API keys, passwords or private credentials.
+- Never execute supplied code.
+- Explain the solution in simple Hindi, Hinglish or English according to the user's language.
+- Use proper code blocks.
+- Avoid unnecessary changes to existing projects.
+- If information is missing, ask for clarification.
+
+Reply as MY HELLO AI CODING ASSISTANT.
+`;
+
+    const response = await fetchWithTimeout(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        model: GEMINI_MODEL,
+        input: prompt
+      })
+    }, 60000);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Coding Gemini error:", {
+        status: response.status,
+        data
+      });
+
+      return res.status(
+        response.status === 429 ? 429 : 502
+      ).json({
+        error: response.status === 429
+          ? "Gemini API busy hai. Thodi der baad try karo."
+          : "Coding Assistant abhi response nahi de pa raha."
+      });
+    }
+
+    const reply = extractReply(data);
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "Coding response empty hai."
+      });
+    }
+
+    res.json({
+      success: true,
+      reply
+    });
+
+  } catch (error) {
+    console.error("Coding Assistant error:", error.message);
+
+    res.status(error.name === "AbortError" ? 504 : 500).json({
+      error: "Coding Assistant connection failed."
+    });
+  }
+});
+
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
