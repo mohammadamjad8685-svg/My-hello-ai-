@@ -564,17 +564,29 @@ async function loadRelevantPastConversations(
   return Array.from(grouped.values())
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
-    .map(group => ({
-      title: group.conversation.title || "Untitled conversation",
-      date: group.conversation.created_at,
-      messages: group.messages
-        .slice(0, 8)
-        .reverse()
-        .map(item => ({
-          role: item.role,
-          content: item.content
-        }))
-    }));
+    .map(group => {
+  const firstUserMessage = group.messages
+    .filter(item => item.role === "user")
+    .sort((a, b) =>
+      new Date(a.created_at) - new Date(b.created_at)
+    )[0];
+
+  return {
+    title: firstUserMessage
+      ? firstUserMessage.content.slice(0, 45)
+      : group.conversation.title || "Untitled conversation",
+
+    date: group.conversation.created_at,
+
+    messages: group.messages
+      .slice(0, 8)
+      .reverse()
+      .map(item => ({
+        role: item.role,
+        content: item.content
+      }))
+  };
+});
 }
 
 function extractReply(data) {
