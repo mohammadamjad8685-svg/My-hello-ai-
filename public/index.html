@@ -429,6 +429,82 @@ footer {
 </div>
   
 
+<section id="codingSection" style="
+  display:none;
+  margin-top:20px;
+  padding:16px;
+  background:#0b1427;
+  border:1px solid #394762;
+  border-radius:15px;
+">
+  <h3 style="color:#b69cff;">💻 AI CODING ASSISTANT</h3>
+
+  <p>MY HELLO AI Coding Mode</p>
+
+  <label>Choose Task</label>
+  <select id="codingTask" style="width:100%;padding:12px;margin:8px 0;background:#202b40;color:white;border-radius:10px;">
+    <option value="generate">Generate Code</option>
+    <option value="fix">Fix Code</option>
+    <option value="explain">Explain Code</option>
+    <option value="improve">Improve Code</option>
+  </select>
+
+  <label>Programming Language</label>
+  <select id="codingLanguage" style="width:100%;padding:12px;margin:8px 0;background:#202b40;color:white;border-radius:10px;">
+    <option>Auto Detect</option>
+    <option>HTML</option>
+    <option>CSS</option>
+    <option>JavaScript</option>
+    <option>Python</option>
+    <option>C++</option>
+    <option>Java</option>
+    <option>PHP</option>
+    <option>SQL</option>
+  </select>
+
+  <textarea
+    id="codingRequest"
+    placeholder="Describe what code you want..."
+    rows="4"
+    style="width:100%;padding:12px;margin-top:10px;background:#202b40;color:white;border:1px solid #394762;border-radius:10px;"
+  ></textarea>
+
+  <textarea
+    id="codingInput"
+    placeholder="Paste your existing code here (if needed)..."
+    rows="7"
+    style="width:100%;padding:12px;margin-top:10px;background:#202b40;color:white;border:1px solid #394762;border-radius:10px;"
+  ></textarea>
+
+  <button
+    id="codingButton"
+    onclick="sendCodingRequest()"
+    style="width:100%;margin-top:12px;"
+  >
+    🚀 Generate / Process Code
+  </button>
+
+  <p id="codingStatus"></p>
+
+  <div id="codingOutput" style="
+    display:none;
+    margin-top:12px;
+    padding:12px;
+    background:#080d1b;
+    border-radius:10px;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere;
+  "></div>
+
+  <button
+    class="secondary"
+    onclick="document.getElementById('codingSection').style.display='none'"
+    style="width:100%;margin-top:12px;"
+  >
+    ✖ Close Coding Mode
+  </button>
+</section>
+  
 <button id="clearMemory" class="danger" onclick="clearMemory()">
   🗑️ Clear Old Smart Memory
 </button>
