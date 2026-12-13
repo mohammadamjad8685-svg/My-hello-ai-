@@ -1295,6 +1295,79 @@ window.addEventListener("load", () => {
   loadGallery().catch(error => console.log(error.message));
 });
 
+// ---------------- CODING MODE FRONTEND ----------------
+
+function toggleCodingMode() {
+  const section = document.getElementById("codingSection");
+
+  section.style.display =
+    section.style.display === "block" ? "none" : "block";
+
+  if (section.style.display === "block") {
+    document.getElementById("codingRequest").focus();
+  }
+}
+
+async function sendCodingRequest() {
+  const task = document.getElementById("codingTask").value;
+  const language = document.getElementById("codingLanguage").value;
+  const request = document.getElementById("codingRequest").value.trim();
+  const code = document.getElementById("codingInput").value;
+
+  const button = document.getElementById("codingButton");
+  const status = document.getElementById("codingStatus");
+  const output = document.getElementById("codingOutput");
+
+  if (!request) {
+    status.textContent = "Pehle apni coding request likho.";
+    return;
+  }
+
+  if (
+    ["fix", "explain", "improve"].includes(task) &&
+    !code.trim()
+  ) {
+    status.textContent = "Pehle apna existing code paste karo.";
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = "🤖 MY HELLO AI code par kaam kar raha hai...";
+  output.style.display = "none";
+  output.textContent = "";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task,
+        language,
+        request,
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Coding response nahi mila.");
+    }
+
+    output.textContent = data.reply;
+    output.style.display = "block";
+
+    status.textContent = "✅ Coding response received!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+
+  } finally {
+    button.disabled = false;
+  }
+  }
+      
 initialize();
   
 </script>
