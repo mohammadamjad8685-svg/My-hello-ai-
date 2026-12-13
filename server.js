@@ -493,6 +493,7 @@ async function ownsConversation(conversationId, userId) {
   return rows.length > 0;
 }
 
+
 async function loadRelevantPastConversations(
   userId,
   currentConversationId,
@@ -513,9 +514,9 @@ async function loadRelevantPastConversations(
   const stopWords = new Set([
     "what", "which", "when", "where", "who", "why",
     "how", "the", "and", "for", "was", "were",
-    "hai", "tha", "thi", "the", "mein", "mera",
-    "meri", "mere", "tum", "tumne", "kya", "ka",
-    "ki", "ke", "ko", "me", "bataya", "batao",
+    "hai", "tha", "thi", "mein", "mera", "meri",
+    "mere", "tum", "tumne", "kya", "ka", "ki",
+    "ke", "ko", "me", "bataya", "batao",
     "conversation", "chat", "please", "tell"
   ]);
 
@@ -537,9 +538,7 @@ async function loadRelevantPastConversations(
       !conversationMap.has(item.conversation_id)
     ) continue;
 
-    const content = item.content || "";
-    const searchable = content.toLowerCase();
-
+    const searchable = (item.content || "").toLowerCase();
     let score = 0;
 
     for (const term of terms) {
@@ -561,33 +560,45 @@ async function loadRelevantPastConversations(
     group.messages.push(item);
   }
 
-  return Array.from(grouped.values())
+  const results = Array.from(grouped.values())
     .sort((a, b) => b.score - a.score)
-    .slice(0, 3)
-    .map(group => {
-  const firstUserMessage = group.messages
-    .filter(item => item.role === "user")
-    .sort((a, b) =>
-      new Date(a.created_at) - new Date(b.created_at)
-    )[0];
+    .slice(0, 3);
 
-  return {
-    title: firstUserMessage
-      ? firstUserMessage.content.slice(0, 45)
-      : group.conversation.title || "Untitled conversation",
+  const finalResults = [];
 
-    date: group.conversation.created_at,
+  for (const group of results) {
+    const conversationId = group.conversation.id;
 
-    messages: group.messages
-      .slice(0, 8)
-      .reverse()
-      .map(item => ({
-        role: item.role,
-        content: item.content
-      }))
-  };
-});
-}
+    const firstMessages = await databaseRequest(
+      "conversation_messages?select=role,content,created_at" +
+      "&conversation_id=eq." + encodeURIComponent(conversationId) +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&role=eq.user" +
+      "&order=created_at.asc&limit=1"
+    );
+
+    const firstUserMessage = firstMessages[0];
+
+    finalResults.push({
+      title: firstUserMessage
+        ? firstUserMessage.content.slice(0, 45)
+        : group.conversation.title || "Untitled conversation",
+
+      date: group.conversation.created_at,
+
+      messages: group.messages
+        .slice(0, 8)
+        .reverse()
+        .map(item => ({
+          role: item.role,
+          content: item.content
+        }))
+    });
+  }
+
+  return finalResults;
+    }
+    
 
 function extractReply(data) {
   return (data.steps || [])
