@@ -581,8 +581,8 @@ if (item.role !== "user") continue;
 
     finalResults.push({
       title: firstUserMessage
-        ? firstUserMessage.content.slice(0, 45)
-        : group.conversation.title || "Untitled conversation",
+  ? firstUserMessage.content.slice(0, 100)
+  : group.conversation.title || "Untitled conversation",
 
       date: group.conversation.created_at,
 
