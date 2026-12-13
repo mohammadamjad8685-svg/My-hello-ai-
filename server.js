@@ -1322,6 +1322,44 @@ if (hasImage) {
         ).join("\n")
       : "No saved memories yet.";
 
+    // Load recent messages from other conversations
+    let crossChatMessages = [];
+
+    try {
+      let crossChatQuery =
+        "conversation_messages?select=role,content,created_at,conversation_id" +
+        "&user_id=eq." + encodeURIComponent(userId);
+
+      if (conversationId) {
+        crossChatQuery +=
+          "&conversation_id=neq." +
+          encodeURIComponent(conversationId);
+      }
+
+      crossChatQuery +=
+        "&order=created_at.desc&limit=30";
+
+      const oldMessages = await databaseRequest(crossChatQuery);
+
+      crossChatMessages = oldMessages
+        .filter(item =>
+          item &&
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        )
+        .reverse();
+    } catch (error) {
+      console.error(
+        "Cross-chat history load error:",
+        error.message
+      );
+    }
+
+    const crossChatContext = crossChatMessages.map(item =>
+      (item.role === "user" ? "User: " : "MY HELLO AI: ") +
+      item.content.slice(0, 1000)
+    ).join("\n");
+    
     const previousChat = history.map(item =>
       (item.role === "user" ? "User: " : "MY HELLO AI: ") +
       item.content
