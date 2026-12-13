@@ -1733,22 +1733,36 @@ for (let attempt = 0; attempt < 3; attempt++) {
         ])
       });
 
-      const title = (message || "Photo question").slice(0, 45);
+      // Preserve the original conversation title
+const existingConversation = await databaseRequest(
+  "conversations?select=title&id=eq." +
+  encodeURIComponent(conversationId) +
+  "&user_id=eq." +
+  encodeURIComponent(userId) +
+  "&limit=1"
+);
 
-      await databaseRequest(
-        "conversations?id=eq." + encodeURIComponent(conversationId) +
-        "&user_id=eq." + encodeURIComponent(userId),
-        {
-          method: "PATCH",
-          headers: {
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify({
-            title,
-            updated_at: timestamp
-          })
-        }
-      );
+const currentTitle = existingConversation[0]?.title;
+
+const title =
+  !currentTitle || currentTitle === "New Chat"
+    ? (message || "Photo question").slice(0, 45)
+    : currentTitle;
+
+await databaseRequest(
+  "conversations?id=eq." +
+  encodeURIComponent(conversationId) +
+  "&user_id=eq." +
+  encodeURIComponent(userId),
+  {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      title,
+      updated_at: timestamp
+    })
+  }
+);
 
     } else {
       history.push(
