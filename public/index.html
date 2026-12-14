@@ -1415,8 +1415,55 @@ const reply = data.reply
         }
       };
 
-      card.appendChild(copyButton);
-      output.appendChild(card);
+      
+card.appendChild(copyButton);
+
+// HTML Live Preview
+const previewLanguage = (codeLanguage || language || "").toLowerCase();
+
+if (["html", "htm"].includes(previewLanguage)) {
+  const previewButton = document.createElement("button");
+  previewButton.className = "secondary";
+  previewButton.textContent = "🌐 Live Preview";
+  previewButton.style.width = "100%";
+  previewButton.style.marginTop = "8px";
+
+  let previewFrame = null;
+
+  previewButton.onclick = () => {
+    if (!previewFrame) {
+      previewFrame = document.createElement("iframe");
+
+      previewFrame.setAttribute("sandbox", "allow-scripts");
+      previewFrame.setAttribute("title", "HTML Live Preview");
+
+      previewFrame.style.width = "100%";
+      previewFrame.style.height = "350px";
+      previewFrame.style.border = "1px solid #64748b";
+      previewFrame.style.borderRadius = "10px";
+      previewFrame.style.background = "#ffffff";
+      previewFrame.style.marginTop = "10px";
+
+      card.appendChild(previewFrame);
+      previewFrame.srcdoc = codeText.trim();
+
+      previewButton.textContent = "👁️ Hide Preview";
+
+    } else if (previewFrame.style.display === "none") {
+      previewFrame.style.display = "block";
+      previewButton.textContent = "👁️ Hide Preview";
+
+    } else {
+      previewFrame.style.display = "none";
+      previewButton.textContent = "🌐 Show Preview";
+    }
+  };
+
+  card.appendChild(previewButton);
+}
+
+output.appendChild(card);
+
     }
 
     // AI response mein code blocks dhoondo
