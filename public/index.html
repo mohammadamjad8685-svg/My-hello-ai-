@@ -1308,6 +1308,7 @@ function toggleCodingMode() {
   }
 }
 
+
 async function sendCodingRequest() {
   const task = document.getElementById("codingTask").value;
   const language = document.getElementById("codingLanguage").value;
@@ -1323,10 +1324,7 @@ async function sendCodingRequest() {
     return;
   }
 
-  if (
-    ["fix", "explain", "improve"].includes(task) &&
-    !code.trim()
-  ) {
+  if (["fix", "explain", "improve"].includes(task) && !code.trim()) {
     status.textContent = "Pehle apna existing code paste karo.";
     return;
   }
@@ -1355,9 +1353,61 @@ async function sendCodingRequest() {
       throw new Error("Coding response nahi mila.");
     }
 
-    output.textContent = data.reply;
-    output.style.display = "block";
+    // HTML entities ko normal characters mein convert karo
+    const reply = data.reply
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&");
 
+    // Markdown code block extract karo
+    const match = reply.match(/```(?:[\w+-]+)?\s*([\s\S]*?)```/);
+
+    const codeText = match ? match[1].trim() : reply.trim();
+    const explanation = match
+      ? reply.replace(match[0], "").trim()
+      : "";
+
+    output.replaceChildren();
+
+    if (explanation) {
+      const explanationBox = document.createElement("div");
+      explanationBox.textContent = explanation;
+      explanationBox.style.marginBottom = "12px";
+      output.appendChild(explanationBox);
+    }
+
+    const pre = document.createElement("pre");
+    pre.style.whiteSpace = "pre-wrap";
+    pre.style.overflowX = "auto";
+    pre.style.padding = "12px";
+    pre.style.background = "#131c30";
+    pre.style.borderRadius = "8px";
+
+    const codeElement = document.createElement("code");
+    codeElement.textContent = codeText;
+    pre.appendChild(codeElement);
+    output.appendChild(pre);
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "secondary";
+    copyButton.textContent = "📋 Copy Code";
+    copyButton.style.width = "100%";
+    copyButton.style.marginTop = "10px";
+
+    copyButton.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(codeText);
+        copyButton.textContent = "✅ Code Copied!";
+      } catch (error) {
+        status.textContent = "❌ Copy nahi hua. Code manually select karo.";
+      }
+    };
+
+    output.appendChild(copyButton);
+
+    output.style.display = "block";
     status.textContent = "✅ Coding response received!";
 
   } catch (error) {
@@ -1367,6 +1417,7 @@ async function sendCodingRequest() {
     button.disabled = false;
   }
   }
+        
       
 initialize();
   
