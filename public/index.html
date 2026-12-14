@@ -1332,7 +1332,7 @@ async function sendCodingRequest() {
   button.disabled = true;
   status.textContent = "🤖 MY HELLO AI code par kaam kar raha hai...";
   output.style.display = "none";
-  output.textContent = "";
+  output.replaceChildren();
 
   try {
     const data = await apiRequest("/coding", {
@@ -1353,7 +1353,7 @@ async function sendCodingRequest() {
       throw new Error("Coding response nahi mila.");
     }
 
-    // HTML entities ko normal characters mein convert karo
+    // HTML entities ko normal characters mein badlo
     const reply = data.reply
       .replace(/&lt;/g, "<")
       .replace(/&gt;/g, ">")
@@ -1361,51 +1361,91 @@ async function sendCodingRequest() {
       .replace(/&#39;/g, "'")
       .replace(/&amp;/g, "&");
 
-    // Markdown code block extract karo
-    const match = reply.match(/```(?:[\w+-]+)?\s*([\s\S]*?)```/);
+    function addExplanation(text) {
+      if (!text.trim()) return;
 
-    const codeText = match ? match[1].trim() : reply.trim();
-    const explanation = match
-      ? reply.replace(match[0], "").trim()
-      : "";
-
-    output.replaceChildren();
-
-    if (explanation) {
-      const explanationBox = document.createElement("div");
-      explanationBox.textContent = explanation;
-      explanationBox.style.marginBottom = "12px";
-      output.appendChild(explanationBox);
+      const box = document.createElement("div");
+      box.textContent = text.trim();
+      box.style.whiteSpace = "pre-wrap";
+      box.style.overflowWrap = "anywhere";
+      box.style.marginBottom = "14px";
+      output.appendChild(box);
     }
 
-    const pre = document.createElement("pre");
-    pre.style.whiteSpace = "pre-wrap";
-    pre.style.overflowX = "auto";
-    pre.style.padding = "12px";
-    pre.style.background = "#131c30";
-    pre.style.borderRadius = "8px";
+    function addCodeBlock(codeText, codeLanguage) {
+      const card = document.createElement("div");
+      card.style.marginTop = "12px";
 
-    const codeElement = document.createElement("code");
-    codeElement.textContent = codeText;
-    pre.appendChild(codeElement);
-    output.appendChild(pre);
-
-    const copyButton = document.createElement("button");
-    copyButton.className = "secondary";
-    copyButton.textContent = "📋 Copy Code";
-    copyButton.style.width = "100%";
-    copyButton.style.marginTop = "10px";
-
-    copyButton.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(codeText);
-        copyButton.textContent = "✅ Code Copied!";
-      } catch (error) {
-        status.textContent = "❌ Copy nahi hua. Code manually select karo.";
+      if (codeLanguage) {
+        const label = document.createElement("div");
+        label.textContent = codeLanguage.toUpperCase();
+        label.style.fontWeight = "bold";
+        label.style.marginBottom = "6px";
+        card.appendChild(label);
       }
-    };
 
-    output.appendChild(copyButton);
+      const pre = document.createElement("pre");
+      pre.style.whiteSpace = "pre-wrap";
+      pre.style.overflowX = "auto";
+      pre.style.overflowWrap = "anywhere";
+      pre.style.padding = "12px";
+      pre.style.background = "#131c30";
+      pre.style.borderRadius = "8px";
+
+      const codeElement = document.createElement("code");
+      codeElement.textContent = codeText.trim();
+
+      pre.appendChild(codeElement);
+      card.appendChild(pre);
+
+      const copyButton = document.createElement("button");
+      copyButton.className = "secondary";
+      copyButton.textContent = "📋 Copy Code";
+      copyButton.style.width = "100%";
+      copyButton.style.marginTop = "8px";
+
+      copyButton.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(codeText.trim());
+          copyButton.textContent = "✅ Code Copied!";
+        } catch (error) {
+          status.textContent = "❌ Copy nahi hua. Code manually copy karo.";
+        }
+      };
+
+      card.appendChild(copyButton);
+      output.appendChild(card);
+    }
+
+    // AI response mein code blocks dhoondo
+    const pattern = /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+    const matches = [...reply.matchAll(pattern)];
+
+    if (matches.length > 0) {
+      let position = 0;
+
+      for (const match of matches) {
+        const explanation = reply.slice(position, match.index);
+        addExplanation(explanation);
+
+        const codeLanguage = match[1] || language;
+        const codeText = match[2];
+
+        addCodeBlock(codeText, codeLanguage);
+
+        position = match.index + match[0].length;
+      }
+
+      addExplanation(reply.slice(position));
+
+    } else if (task === "explain") {
+      // Explain task mein bina code block ke poora jawab explanation rahega
+      addExplanation(reply);
+
+    } else {
+      // Generate/Fix/Improve mein code block na mile toh fallback
+      addCodeBlock(reply, language);
+    }
 
     output.style.display = "block";
     status.textContent = "✅ Coding response received!";
@@ -1416,7 +1456,8 @@ async function sendCodingRequest() {
   } finally {
     button.disabled = false;
   }
-  }
+}
+
         
       
 initialize();
