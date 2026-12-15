@@ -1739,39 +1739,71 @@ card.appendChild(deleteButton);
   }
     }
 
+
 function filterCodingHistory() {
   const searchInput = document
     .getElementById("codingHistorySearch")
     .value.toLowerCase()
     .trim();
 
+  const dateFilter = document.getElementById(
+    "codingHistoryDateFilter"
+  ).value;
+
   const historyItems = document.getElementById("codingHistoryItems");
 
-  const cards = historyItems.children;
+  const cards = [...historyItems.children].filter(
+    card => card.dataset.createdAt
+  );
+
+  const now = new Date();
   let visibleCount = 0;
 
-  for (const card of cards) {
+  cards.forEach(card => {
     const text = card.textContent.toLowerCase();
+    const createdAt = new Date(card.dataset.createdAt);
 
-    if (text.includes(searchInput)) {
-      card.style.display = "";
-      visibleCount++;
-    } else {
-      card.style.display = "none";
+    let matchesDate = true;
+
+    if (dateFilter === "today") {
+      matchesDate =
+        createdAt.toDateString() === now.toDateString();
+
+    } else if (dateFilter === "7") {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 7);
+      matchesDate = createdAt >= cutoff && createdAt <= now;
+
+    } else if (dateFilter === "30") {
+      const cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 30);
+      matchesDate = createdAt >= cutoff && createdAt <= now;
     }
-  }
 
-  let emptyMessage = document.getElementById("codingHistoryNoResults");
+    const matchesSearch = text.includes(searchInput);
+
+    card.style.display =
+      matchesDate && matchesSearch ? "" : "none";
+
+    if (matchesDate && matchesSearch) {
+      visibleCount++;
+    }
+  });
+
+  let emptyMessage = document.getElementById(
+    "codingHistoryNoResults"
+  );
 
   if (!emptyMessage) {
     emptyMessage = document.createElement("p");
     emptyMessage.id = "codingHistoryNoResults";
-    emptyMessage.textContent = "🔍 Koi matching Coding History nahi mili.";
+    emptyMessage.textContent =
+      "🔍 Koi matching Coding History nahi mili.";
     historyItems.appendChild(emptyMessage);
   }
 
   emptyMessage.style.display =
-    visibleCount === 0 && cards.length > 1 ? "block" : "none";
+    visibleCount === 0 ? "block" : "none";
   }
   
       
