@@ -2100,11 +2100,15 @@ app.put("/coding-history/:id", async (req, res) => {
       "improve"
     ];
 
-    if (!allowedTasks.includes(task)) {
-      return res.status(400).json({
-        error: "Invalid coding task."
-      });
-    }
+    const normalizedTask = String(task || "")
+  .trim()
+  .toLowerCase();
+
+if (!allowedTasks.includes(normalizedTask)) {
+  return res.status(400).json({
+    error: "Invalid coding task. Use generate, fix, explain or improve."
+  });
+}
 
     if (
       typeof language !== "string" ||
