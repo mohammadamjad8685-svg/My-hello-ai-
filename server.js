@@ -2078,6 +2078,92 @@ app.delete("/coding-history/:id", async (req, res) => {
     });
   }
 });
+// ---------------- UPDATE CODING HISTORY ----------------
+
+app.put("/coding-history/:id", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const historyId = req.params.id;
+
+    const { task, language, request } = req.body;
+
+    if (!checkUserId(userId) || !checkUserId(historyId)) {
+      return res.status(400).json({
+        error: "Invalid user ID or history ID."
+      });
+    }
+
+    const allowedTasks = [
+      "generate",
+      "fix",
+      "explain",
+      "improve"
+    ];
+
+    if (!allowedTasks.includes(task)) {
+      return res.status(400).json({
+        error: "Invalid coding task."
+      });
+    }
+
+    if (
+      typeof language !== "string" ||
+      !language.trim() ||
+      language.length > 50
+    ) {
+      return res.status(400).json({
+        error: "Invalid programming language."
+      });
+    }
+
+    if (
+      typeof request !== "string" ||
+      !request.trim() ||
+      request.length > 5000
+    ) {
+      return res.status(400).json({
+        error: "Request must be between 1 and 5000 characters."
+      });
+    }
+
+    const updatedRows = await databaseRequest(
+      "coding_history?id=eq." +
+      encodeURIComponent(historyId) +
+      "&user_id=eq." +
+      encodeURIComponent(userId),
+      {
+        method: "PATCH",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          task,
+          language,
+          request: request.trim()
+        })
+      }
+    );
+
+    if (!updatedRows || updatedRows.length === 0) {
+      return res.status(404).json({
+        error: "Coding History not found."
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Coding History updated successfully.",
+      history: updatedRows[0]
+    });
+
+  } catch (error) {
+    console.error("Coding History update error:", error.message);
+
+    res.status(500).json({
+      error: "Coding History update nahi ho payi."
+    });
+  }
+});
 
 // ---------------- START SERVER ----------------
 
