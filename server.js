@@ -2141,9 +2141,9 @@ if (!allowedTasks.includes(normalizedTask)) {
           Prefer: "return=representation"
         },
         body: JSON.stringify({
-          task,
-          language,
-          request: request.trim()
+          task: normalizedTask,
+language,
+request: request.trim()
         })
       }
     );
