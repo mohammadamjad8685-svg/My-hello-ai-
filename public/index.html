@@ -1329,6 +1329,115 @@ function toggleCodingMode() {
 }
 
 
+
+// ---------------- CODING OUTPUT HELPERS ----------------
+
+function addExplanation(text, output) {
+  if (!text.trim()) return;
+
+  const box = document.createElement("div");
+  box.textContent = text.trim();
+  box.style.whiteSpace = "pre-wrap";
+  box.style.overflowWrap = "anywhere";
+  box.style.marginBottom = "14px";
+
+  output.appendChild(box);
+}
+
+function addCodeBlock(codeText, codeLanguage, output, status, language) {
+  const card = document.createElement("div");
+  card.style.marginTop = "12px";
+
+  if (codeLanguage) {
+    const label = document.createElement("div");
+    label.textContent = codeLanguage.toUpperCase();
+    label.style.fontWeight = "bold";
+    label.style.marginBottom = "6px";
+    card.appendChild(label);
+  }
+
+  const pre = document.createElement("pre");
+  pre.style.whiteSpace = "pre-wrap";
+  pre.style.overflowX = "auto";
+  pre.style.overflowWrap = "anywhere";
+  pre.style.padding = "12px";
+  pre.style.background = "#131c30";
+  pre.style.borderRadius = "8px";
+
+  const codeElement = document.createElement("code");
+  codeElement.textContent = codeText.trim();
+
+  pre.appendChild(codeElement);
+  card.appendChild(pre);
+
+  const copyButton = document.createElement("button");
+  copyButton.className = "secondary";
+  copyButton.textContent = "📋 Copy Code";
+  copyButton.style.width = "100%";
+  copyButton.style.marginTop = "8px";
+
+  copyButton.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(codeText.trim());
+      copyButton.textContent = "✅ Code Copied!";
+    } catch (error) {
+      status.textContent = "❌ Copy nahi hua. Code manually copy karo.";
+    }
+  };
+
+  card.appendChild(copyButton);
+
+  // HTML Live Preview
+  const previewLanguage =
+    (codeLanguage || language || "").toLowerCase();
+
+  if (["html", "htm"].includes(previewLanguage)) {
+    const previewButton = document.createElement("button");
+    previewButton.className = "secondary";
+    previewButton.textContent = "🌐 Live Preview";
+    previewButton.style.width = "100%";
+    previewButton.style.marginTop = "8px";
+
+    let previewFrame = null;
+
+    previewButton.onclick = () => {
+      if (!previewFrame) {
+        previewFrame = document.createElement("iframe");
+
+        previewFrame.setAttribute("sandbox", "allow-scripts");
+        previewFrame.setAttribute("title", "HTML Live Preview");
+
+        previewFrame.style.width = "100%";
+        previewFrame.style.height = "350px";
+        previewFrame.style.border = "1px solid #64748b";
+        previewFrame.style.borderRadius = "10px";
+        previewFrame.style.background = "#ffffff";
+        previewFrame.style.marginTop = "10px";
+
+        card.appendChild(previewFrame);
+        previewFrame.srcdoc = codeText.trim();
+
+        previewButton.textContent = "👁️ Hide Preview";
+
+      } else if (previewFrame.style.display === "none") {
+        previewFrame.style.display = "block";
+        previewButton.textContent = "👁️ Hide Preview";
+
+      } else {
+        previewFrame.style.display = "none";
+        previewButton.textContent = "🌐 Show Preview";
+      }
+    };
+
+    card.appendChild(previewButton);
+  }
+
+  output.appendChild(card);
+}
+
+
+// ---------------- AI CODING ASSISTANT ----------------
+
 async function sendCodingRequest() {
   const task = document.getElementById("codingTask").value;
   const language = document.getElementById("codingLanguage").value;
@@ -1373,147 +1482,45 @@ async function sendCodingRequest() {
       throw new Error("Coding response nahi mila.");
     }
 
-    // HTML entities ko normal characters mein badlo
-    
-const reply = data.reply
-  .replace(/&amp;/g, "&")
-  .replace(/&lt;/g, "<")
-  .replace(/&gt;/g, ">")
-  .replace(/&quot;/g, '"')
-  .replace(/&#39;/g, "'");
-    
+    const reply = data.reply
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'");
 
-    function addExplanation(text) {
-      if (!text.trim()) return;
+    const pattern =
+      /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
 
-      const box = document.createElement("div");
-      box.textContent = text.trim();
-      box.style.whiteSpace = "pre-wrap";
-      box.style.overflowWrap = "anywhere";
-      box.style.marginBottom = "14px";
-      output.appendChild(box);
-    }
-
-    function addCodeBlock(codeText, codeLanguage) {
-      const card = document.createElement("div");
-      card.style.marginTop = "12px";
-
-      if (codeLanguage) {
-        const label = document.createElement("div");
-        label.textContent = codeLanguage.toUpperCase();
-        label.style.fontWeight = "bold";
-        label.style.marginBottom = "6px";
-        card.appendChild(label);
-      }
-
-      const pre = document.createElement("pre");
-      pre.style.whiteSpace = "pre-wrap";
-      pre.style.overflowX = "auto";
-      pre.style.overflowWrap = "anywhere";
-      pre.style.padding = "12px";
-      pre.style.background = "#131c30";
-      pre.style.borderRadius = "8px";
-
-      const codeElement = document.createElement("code");
-      codeElement.textContent = codeText.trim();
-
-      pre.appendChild(codeElement);
-      card.appendChild(pre);
-
-      const copyButton = document.createElement("button");
-      copyButton.className = "secondary";
-      copyButton.textContent = "📋 Copy Code";
-      copyButton.style.width = "100%";
-      copyButton.style.marginTop = "8px";
-
-      copyButton.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(codeText.trim());
-          copyButton.textContent = "✅ Code Copied!";
-        } catch (error) {
-          status.textContent = "❌ Copy nahi hua. Code manually copy karo.";
-        }
-      };
-
-      
-card.appendChild(copyButton);
-
-// HTML Live Preview
-const previewLanguage = (codeLanguage || language || "").toLowerCase();
-
-if (["html", "htm"].includes(previewLanguage)) {
-  const previewButton = document.createElement("button");
-  previewButton.className = "secondary";
-  previewButton.textContent = "🌐 Live Preview";
-  previewButton.style.width = "100%";
-  previewButton.style.marginTop = "8px";
-
-  let previewFrame = null;
-
-  previewButton.onclick = () => {
-    if (!previewFrame) {
-      previewFrame = document.createElement("iframe");
-
-      previewFrame.setAttribute("sandbox", "allow-scripts");
-      previewFrame.setAttribute("title", "HTML Live Preview");
-
-      previewFrame.style.width = "100%";
-      previewFrame.style.height = "350px";
-      previewFrame.style.border = "1px solid #64748b";
-      previewFrame.style.borderRadius = "10px";
-      previewFrame.style.background = "#ffffff";
-      previewFrame.style.marginTop = "10px";
-
-      card.appendChild(previewFrame);
-      previewFrame.srcdoc = codeText.trim();
-
-      previewButton.textContent = "👁️ Hide Preview";
-
-    } else if (previewFrame.style.display === "none") {
-      previewFrame.style.display = "block";
-      previewButton.textContent = "👁️ Hide Preview";
-
-    } else {
-      previewFrame.style.display = "none";
-      previewButton.textContent = "🌐 Show Preview";
-    }
-  };
-
-  card.appendChild(previewButton);
-}
-
-output.appendChild(card);
-
-    }
-
-    // AI response mein code blocks dhoondo
-    const pattern = /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
     const matches = [...reply.matchAll(pattern)];
 
     if (matches.length > 0) {
       let position = 0;
 
       for (const match of matches) {
-        const explanation = reply.slice(position, match.index);
-        addExplanation(explanation);
+        addExplanation(
+          reply.slice(position, match.index),
+          output
+        );
 
-        const codeLanguage = match[1] || language;
-        const codeText = match[2];
-
-        addCodeBlock(codeText, codeLanguage);
+        addCodeBlock(
+          match[2],
+          match[1] || language,
+          output,
+          status,
+          language
+        );
 
         position = match.index + match[0].length;
       }
 
-      addExplanation(reply.slice(position));
+      addExplanation(reply.slice(position), output);
 
     } else if (task === "explain") {
-      // Explain task mein bina code block ke poora jawab explanation rahega
-      addExplanation(reply);
+      addExplanation(reply, output);
 
     } else {
-      // Generate/Fix/Improve mein code block na mile toh fallback
-      addCodeBlock(reply, language);
+      addCodeBlock(reply, language, output, status, language);
     }
 
     output.style.display = "block";
@@ -1527,6 +1534,8 @@ output.appendChild(card);
   }
 }
 
+
+// ---------------- CODING HISTORY ----------------
 
 async function loadCodingHistory() {
   const historyBox = document.getElementById("codingHistoryList");
@@ -1582,14 +1591,17 @@ async function loadCodingHistory() {
           item.input_code || "";
 
         const output = document.getElementById("codingOutput");
+        const status = document.getElementById("codingStatus");
+        const language = item.language;
+
         output.replaceChildren();
 
-        // addCodeBlock() ke liye required variables
-        window.output = output;
-        window.language = item.language;
-        window.status = document.getElementById("codingStatus");
-
-        const reply = item.reply || "";
+        const reply = (item.reply || "")
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .replace(/&quot;/g, '"')
+          .replace(/&#39;/g, "'");
 
         const pattern =
           /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
@@ -1600,35 +1612,34 @@ async function loadCodingHistory() {
           let position = 0;
 
           for (const match of matches) {
-            const explanation = reply.slice(position, match.index);
+            addExplanation(
+              reply.slice(position, match.index),
+              output
+            );
 
-            if (explanation.trim()) {
-              addExplanation(explanation);
-            }
-
-            const codeLanguage = match[1] || item.language;
-            const codeText = match[2];
-
-            addCodeBlock(codeText, codeLanguage);
+            addCodeBlock(
+              match[2],
+              match[1] || language,
+              output,
+              status,
+              language
+            );
 
             position = match.index + match[0].length;
           }
 
-          const remaining = reply.slice(position);
-
-          if (remaining.trim()) {
-            addExplanation(remaining);
-          }
+          addExplanation(reply.slice(position), output);
 
         } else if (item.task === "explain") {
-          addExplanation(reply);
+          addExplanation(reply, output);
+
         } else {
-          addCodeBlock(reply, item.language);
+          addCodeBlock(reply, language, output, status, language);
         }
 
         output.style.display = "block";
 
-        document.getElementById("codingStatus").textContent =
+        status.textContent =
           "📜 Previous Coding History opened.";
 
         historyBox.style.display = "none";
@@ -1640,9 +1651,8 @@ async function loadCodingHistory() {
   } catch (error) {
     historyItems.textContent = "❌ " + error.message;
   }
-}
-
-  
+    }
+                            
       
 initialize();
   
