@@ -1651,7 +1651,55 @@ deleteButton.onclick = async (event) => {
 };
 
 card.appendChild(deleteButton);
+// Edit Coding History Button
+const editButton = document.createElement("button");
 
+editButton.className = "secondary";
+editButton.textContent = "✏️ Edit Task";
+editButton.style.width = "100%";
+editButton.style.marginTop = "8px";
+
+editButton.onclick = (event) => {
+  event.stopPropagation();
+
+  const newRequest = prompt(
+    "Coding Task ka naya naam ya request likho:",
+    item.request || ""
+  );
+
+  if (newRequest === null) return;
+
+  if (!newRequest.trim()) {
+    alert("Task name khaali nahi ho sakta.");
+    return;
+  }
+
+  const newLanguage = prompt(
+    "Programming Language:",
+    item.language || "Auto Detect"
+  );
+
+  if (newLanguage === null) return;
+
+  const newTask = prompt(
+    "Task Type likho: generate, fix, explain, improve",
+    item.task || "generate"
+  );
+
+  if (newTask === null) return;
+
+  saveCodingHistoryEdit(
+    item,
+    card,
+    editButton,
+    newTask.trim().toLowerCase(),
+    newLanguage.trim(),
+    newRequest.trim(),
+    userId
+  );
+};
+
+card.appendChild(editButton);
 const exportButton = document.createElement("button");
 
 exportButton.className = "secondary";
