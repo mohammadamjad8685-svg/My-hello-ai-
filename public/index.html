@@ -1527,7 +1527,83 @@ output.appendChild(card);
   }
 }
 
-        
+
+async function loadCodingHistory() {
+  const historyBox = document.getElementById("codingHistoryList");
+  const historyItems = document.getElementById("codingHistoryItems");
+
+  historyBox.style.display = "block";
+  historyItems.textContent = "⏳ Loading Coding History...";
+
+  try {
+    const data = await apiRequest(
+      "/coding-history?userId=" + encodeURIComponent(userId)
+    );
+
+    if (!data.success) {
+      throw new Error("History load nahi hui.");
+    }
+
+    historyItems.replaceChildren();
+
+    if (!data.history || data.history.length === 0) {
+      historyItems.textContent = "Abhi koi Coding History available nahi hai.";
+      return;
+    }
+
+    data.history.forEach((item) => {
+      const card = document.createElement("div");
+
+      card.style.padding = "12px";
+      card.style.marginTop = "10px";
+      card.style.background = "#202b40";
+      card.style.borderRadius = "10px";
+      card.style.cursor = "pointer";
+
+      const title = document.createElement("strong");
+      title.textContent =
+        item.task.toUpperCase() + " • " + item.language;
+
+      const requestText = document.createElement("p");
+      requestText.textContent = item.request;
+      requestText.style.overflowWrap = "anywhere";
+
+      const date = document.createElement("small");
+      date.textContent = new Date(item.created_at).toLocaleString();
+
+      card.append(title, requestText, date);
+
+      card.onclick = () => {
+        document.getElementById("codingTask").value = item.task;
+        document.getElementById("codingLanguage").value = item.language;
+        document.getElementById("codingRequest").value = item.request;
+        document.getElementById("codingInput").value = item.input_code || "";
+
+        const output = document.getElementById("codingOutput");
+        output.replaceChildren();
+
+        const reply = document.createElement("div");
+        reply.textContent = item.reply;
+        reply.style.whiteSpace = "pre-wrap";
+        reply.style.overflowWrap = "anywhere";
+
+        output.appendChild(reply);
+        output.style.display = "block";
+
+        document.getElementById("codingStatus").textContent =
+          "📜 Previous Coding History opened.";
+
+        historyBox.style.display = "none";
+      };
+
+      historyItems.appendChild(card);
+    });
+
+  } catch (error) {
+    historyItems.textContent = "❌ " + error.message;
+  }
+}
+  
       
 initialize();
   
