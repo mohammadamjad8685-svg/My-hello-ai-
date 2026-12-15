@@ -1547,7 +1547,8 @@ async function loadCodingHistory() {
     historyItems.replaceChildren();
 
     if (!data.history || data.history.length === 0) {
-      historyItems.textContent = "Abhi koi Coding History available nahi hai.";
+      historyItems.textContent =
+        "Abhi koi Coding History available nahi hai.";
       return;
     }
 
@@ -1577,17 +1578,54 @@ async function loadCodingHistory() {
         document.getElementById("codingTask").value = item.task;
         document.getElementById("codingLanguage").value = item.language;
         document.getElementById("codingRequest").value = item.request;
-        document.getElementById("codingInput").value = item.input_code || "";
+        document.getElementById("codingInput").value =
+          item.input_code || "";
 
         const output = document.getElementById("codingOutput");
         output.replaceChildren();
 
-        const reply = document.createElement("div");
-        reply.textContent = item.reply;
-        reply.style.whiteSpace = "pre-wrap";
-        reply.style.overflowWrap = "anywhere";
+        // addCodeBlock() ke liye required variables
+        window.output = output;
+        window.language = item.language;
+        window.status = document.getElementById("codingStatus");
 
-        output.appendChild(reply);
+        const reply = item.reply || "";
+
+        const pattern =
+          /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+
+        const matches = [...reply.matchAll(pattern)];
+
+        if (matches.length > 0) {
+          let position = 0;
+
+          for (const match of matches) {
+            const explanation = reply.slice(position, match.index);
+
+            if (explanation.trim()) {
+              addExplanation(explanation);
+            }
+
+            const codeLanguage = match[1] || item.language;
+            const codeText = match[2];
+
+            addCodeBlock(codeText, codeLanguage);
+
+            position = match.index + match[0].length;
+          }
+
+          const remaining = reply.slice(position);
+
+          if (remaining.trim()) {
+            addExplanation(remaining);
+          }
+
+        } else if (item.task === "explain") {
+          addExplanation(reply);
+        } else {
+          addCodeBlock(reply, item.language);
+        }
+
         output.style.display = "block";
 
         document.getElementById("codingStatus").textContent =
@@ -1603,6 +1641,7 @@ async function loadCodingHistory() {
     historyItems.textContent = "❌ " + error.message;
   }
 }
+
   
       
 initialize();
