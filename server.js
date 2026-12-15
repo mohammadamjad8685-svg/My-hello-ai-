@@ -2002,6 +2002,38 @@ Reply as MY HELLO AI CODING ASSISTANT.
 });
 
 
+// ---------------- CODING HISTORY ----------------
+
+app.get("/coding-history", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID."
+      });
+    }
+
+    const rows = await databaseRequest(
+      "coding_history?select=id,task,language,request,input_code,reply,created_at" +
+      "&user_id=eq." + encodeURIComponent(userId) +
+      "&order=created_at.desc&limit=50"
+    );
+
+    res.json({
+      success: true,
+      history: rows
+    });
+
+  } catch (error) {
+    console.error("Coding History load error:", error.message);
+
+    res.status(500).json({
+      error: "Coding History load nahi ho payi."
+    });
+  }
+});
+
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
