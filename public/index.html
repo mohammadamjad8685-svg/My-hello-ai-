@@ -1885,7 +1885,70 @@ card.appendChild(explanationButton);
   }
     }
 
+// Save Edited Coding History
+async function saveCodingHistoryEdit(
+  item,
+  card,
+  editButton,
+  newTask,
+  newLanguage,
+  newRequest,
+  userId
+) {
+  const allowedTasks = [
+    "generate",
+    "fix",
+    "explain",
+    "improve"
+  ];
 
+  if (!allowedTasks.includes(newTask)) {
+    alert("Task Type sirf generate, fix, explain ya improve ho sakta hai.");
+    return;
+  }
+
+  if (!newLanguage || !newRequest) {
+    alert("Language aur Task Request khaali nahi hone chahiye.");
+    return;
+  }
+
+  editButton.disabled = true;
+  editButton.textContent = "⏳ Saving...";
+
+  try {
+    const result = await apiRequest(
+      "/coding-history/" +
+      encodeURIComponent(item.id) +
+      "?userId=" +
+      encodeURIComponent(userId),
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          task: newTask,
+          language: newLanguage,
+          request: newRequest
+        })
+      }
+    );
+
+    if (!result.success) {
+      throw new Error("Coding History update nahi hui.");
+    }
+
+    item.task = newTask;
+    item.language = newLanguage;
+    item.request = newRequest;
+
+    alert("✅ Coding History successfully updated!");
+
+    await loadCodingHistory();
+
+  } catch (error) {
+    alert("❌ " + error.message);
+    editButton.disabled = false;
+    editButton.textContent = "✏️ Edit Task";
+  }
+  }
 function filterCodingHistory() {
   const searchInput = document
     .getElementById("codingHistorySearch")
