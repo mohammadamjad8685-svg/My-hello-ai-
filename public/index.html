@@ -1583,6 +1583,53 @@ async function loadCodingHistory() {
 
       card.append(title, requestText, date);
 
+const deleteButton = document.createElement("button");
+
+deleteButton.className = "secondary";
+deleteButton.textContent = "🗑️ Delete";
+deleteButton.style.width = "100%";
+deleteButton.style.marginTop = "10px";
+
+deleteButton.onclick = async (event) => {
+  event.stopPropagation();
+
+  const confirmed = confirm(
+    "Kya tum ye Coding History delete karna chahte ho?"
+  );
+
+  if (!confirmed) return;
+
+  deleteButton.disabled = true;
+  deleteButton.textContent = "⏳ Deleting...";
+
+  try {
+    const result = await apiRequest(
+      "/coding-history/" + encodeURIComponent(item.id) +
+      "?userId=" + encodeURIComponent(userId),
+      {
+        method: "DELETE"
+      }
+    );
+
+    if (!result.success) {
+      throw new Error("Delete nahi hua.");
+    }
+
+    card.remove();
+
+    if (!historyItems.querySelector("div")) {
+      historyItems.textContent = "Abhi koi Coding History available nahi hai.";
+    }
+
+  } catch (error) {
+    deleteButton.disabled = false;
+    deleteButton.textContent = "🗑️ Delete";
+    alert("❌ " + error.message);
+  }
+};
+
+card.appendChild(deleteButton);
+
       card.onclick = () => {
         document.getElementById("codingTask").value = item.task;
         document.getElementById("codingLanguage").value = item.language;
