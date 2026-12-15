@@ -462,6 +462,27 @@ footer {
 <input
   type="search"
   id="codingHistorySearch"
+  
+<select
+  id="codingHistoryDateFilter"
+  onchange="filterCodingHistory()"
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin:8px 0;
+    border-radius:8px;
+    border:1px solid #394762;
+    background:#131c30;
+    color:white;
+  "
+>
+  <option value="all">📅 All History</option>
+  <option value="today">Today</option>
+  <option value="7">Last 7 Days</option>
+  <option value="30">Last 30 Days</option>
+</select>
+  
   placeholder="🔍 Search coding history..."
   oninput="filterCodingHistory()"
   style="
