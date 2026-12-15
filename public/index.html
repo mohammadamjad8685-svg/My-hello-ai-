@@ -1717,7 +1717,42 @@ card.appendChild(deleteButton);
     historyItems.textContent = "❌ " + error.message;
   }
     }
-                            
+
+function filterCodingHistory() {
+  const searchInput = document
+    .getElementById("codingHistorySearch")
+    .value.toLowerCase()
+    .trim();
+
+  const historyItems = document.getElementById("codingHistoryItems");
+
+  const cards = historyItems.children;
+  let visibleCount = 0;
+
+  for (const card of cards) {
+    const text = card.textContent.toLowerCase();
+
+    if (text.includes(searchInput)) {
+      card.style.display = "";
+      visibleCount++;
+    } else {
+      card.style.display = "none";
+    }
+  }
+
+  let emptyMessage = document.getElementById("codingHistoryNoResults");
+
+  if (!emptyMessage) {
+    emptyMessage = document.createElement("p");
+    emptyMessage.id = "codingHistoryNoResults";
+    emptyMessage.textContent = "🔍 Koi matching Coding History nahi mili.";
+    historyItems.appendChild(emptyMessage);
+  }
+
+  emptyMessage.style.display =
+    visibleCount === 0 && cards.length > 1 ? "block" : "none";
+  }
+  
       
 initialize();
   
