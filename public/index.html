@@ -1718,7 +1718,55 @@ exportButton.onclick = (event) => {
 };
 
 card.appendChild(exportButton);
-      
+ // Export Explanation Button
+const explanationButton = document.createElement("button");
+
+explanationButton.className = "secondary";
+explanationButton.textContent = "📝 Export Explanation";
+explanationButton.style.width = "100%";
+explanationButton.style.marginTop = "8px";
+
+explanationButton.onclick = (event) => {
+  event.stopPropagation();
+
+  const reply = (item.reply || "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+
+  const pattern =
+    /```([a-zA-Z0-9_+#.-]*)[ \t]*\r?\n?([\s\S]*?)```/g;
+
+  const explanation = reply
+    .replace(pattern, "")
+    .trim();
+
+  if (!explanation) {
+    alert("Is Coding History mein explanation available nahi hai.");
+    return;
+  }
+
+  const blob = new Blob(
+    [explanation],
+    { type: "text/plain;charset=utf-8" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "my-hello-ai-explanation.txt";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+card.appendChild(explanationButton);     
       card.onclick = () => {
         document.getElementById("codingTask").value = item.task;
         document.getElementById("codingLanguage").value = item.language;
