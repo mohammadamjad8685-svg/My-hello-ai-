@@ -458,6 +458,24 @@ footer {
   border-radius:10px;
 ">
   <h4 style="color:#b69cff;">📜 Saved Coding Tasks</h4>
+  
+<input
+  type="search"
+  id="codingHistorySearch"
+  placeholder="🔍 Search coding history..."
+  oninput="filterCodingHistory()"
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #394762;
+    background:#131c30;
+    color:white;
+  "
+>
+  
   <div id="codingHistoryItems"></div>
 </div>
 
