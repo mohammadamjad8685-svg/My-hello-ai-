@@ -2034,6 +2034,51 @@ app.get("/coding-history", async (req, res) => {
   }
 });
 
+
+ // ---------------- DELETE CODING HISTORY ----------------
+
+app.delete("/coding-history/:id", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const historyId = req.params.id;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID."
+      });
+    }
+
+    if (!checkUserId(historyId)) {
+      return res.status(400).json({
+        error: "Invalid history ID."
+      });
+    }
+
+    await databaseRequest(
+      "coding_history?id=eq." + encodeURIComponent(historyId) +
+      "&user_id=eq." + encodeURIComponent(userId),
+      {
+        method: "DELETE",
+        headers: {
+          Prefer: "return=minimal"
+        }
+      }
+    );
+
+    res.json({
+      success: true,
+      message: "Coding History deleted successfully."
+    });
+
+  } catch (error) {
+    console.error("Coding History delete error:", error.message);
+
+    res.status(500).json({
+      error: "Coding History delete nahi ho payi."
+    });
+  }
+});
+
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
