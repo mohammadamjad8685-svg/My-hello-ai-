@@ -441,6 +441,26 @@ footer {
 
   <p>MY HELLO AI Coding Mode</p>
 
+<button
+  class="secondary"
+  onclick="loadCodingHistory()"
+  style="width:100%;margin:12px 0;"
+>
+  📜 Coding History
+</button>
+
+<div id="codingHistoryList" style="
+  display:none;
+  margin:12px 0;
+  padding:12px;
+  background:#131e33;
+  border:1px solid #394762;
+  border-radius:10px;
+">
+  <h4 style="color:#b69cff;">📜 Saved Coding Tasks</h4>
+  <div id="codingHistoryItems"></div>
+</div>
+
   <label>Choose Task</label>
   <select id="codingTask" style="width:100%;padding:12px;margin:8px 0;background:#202b40;color:white;border-radius:10px;">
     <option value="generate">Generate Code</option>
