@@ -794,8 +794,9 @@ pdfButton.onclick = () => exportConversationPDF(item.id);
     deleteButton.onclick = () => deleteConversation(item.id);
 
     row.appendChild(openButton);
-    row.appendChild(exportButton);
-    row.appendChild(deleteButton);
+row.appendChild(exportButton);
+row.appendChild(pdfButton);
+row.appendChild(deleteButton);
 
     conversationList.appendChild(row);
   });
