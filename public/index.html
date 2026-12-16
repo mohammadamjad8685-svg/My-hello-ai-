@@ -1902,8 +1902,16 @@ async function saveCodingHistoryEdit(
     "improve"
   ];
 
-  if (!allowedTasks.includes(newTask)) {
-    alert("Task Type sirf generate, fix, explain ya improve ho sakta hai.");
+  const taskText = String(newTask || item.task || "")
+    .trim()
+    .toLowerCase();
+
+  const normalizedTask = allowedTasks.find(task =>
+    taskText === task || taskText.startsWith(task)
+  );
+
+  if (!normalizedTask) {
+    alert("Invalid Task Type. Use generate, fix, explain or improve.");
     return;
   }
 
@@ -1924,9 +1932,9 @@ async function saveCodingHistoryEdit(
       {
         method: "PUT",
         body: JSON.stringify({
-          task: newTask,
-          language: newLanguage,
-          request: newRequest
+          task: normalizedTask,
+          language: newLanguage.trim(),
+          request: newRequest.trim()
         })
       }
     );
@@ -1935,9 +1943,9 @@ async function saveCodingHistoryEdit(
       throw new Error("Coding History update nahi hui.");
     }
 
-    item.task = newTask;
-    item.language = newLanguage;
-    item.request = newRequest;
+    item.task = normalizedTask;
+    item.language = newLanguage.trim();
+    item.request = newRequest.trim();
 
     alert("✅ Coding History successfully updated!");
 
@@ -1948,7 +1956,8 @@ async function saveCodingHistoryEdit(
     editButton.disabled = false;
     editButton.textContent = "✏️ Edit Task";
   }
-  }
+}
+  
 function filterCodingHistory() {
   const searchInput = document
     .getElementById("codingHistorySearch")
