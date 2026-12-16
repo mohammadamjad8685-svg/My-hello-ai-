@@ -1800,6 +1800,58 @@ runAgainButton.onclick = async (event) => {
 };
 
 card.appendChild(runAgainButton);
+
+// Favorite Coding History Button
+const favoriteButton = document.createElement("button");
+favoriteButton.className = "secondary";
+favoriteButton.style.width = "100%";
+favoriteButton.style.marginTop = "8px";
+
+function updateFavoriteButton() {
+  favoriteButton.textContent = item.is_favorite
+    ? "⭐ Favorited"
+    : "☆ Add to Favorites";
+}
+
+updateFavoriteButton();
+
+favoriteButton.onclick = async (event) => {
+  event.stopPropagation();
+
+  const newFavoriteStatus = !item.is_favorite;
+
+  favoriteButton.disabled = true;
+
+  try {
+    const result = await apiRequest(
+      "/coding-history/" +
+      encodeURIComponent(item.id) +
+      "/favorite?userId=" +
+      encodeURIComponent(userId),
+      {
+        method: "PUT",
+        body: JSON.stringify({
+          isFavorite: newFavoriteStatus
+        })
+      }
+    );
+
+    if (!result.success) {
+      throw new Error("Favorite update nahi hua.");
+    }
+
+    item.is_favorite = result.isFavorite;
+
+    updateFavoriteButton();
+
+  } catch (error) {
+    alert("❌ " + error.message);
+  } finally {
+    favoriteButton.disabled = false;
+  }
+};
+
+card.appendChild(favoriteButton);
       
 const exportButton = document.createElement("button");
 
