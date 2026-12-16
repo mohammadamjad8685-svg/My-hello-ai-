@@ -2120,6 +2120,7 @@ async function saveCodingHistoryEdit(
   }
 }
   
+
 function filterCodingHistory() {
   const searchInput = document
     .getElementById("codingHistorySearch")
@@ -2128,6 +2129,10 @@ function filterCodingHistory() {
 
   const dateFilter = document.getElementById(
     "codingHistoryDateFilter"
+  ).value;
+
+  const favoriteFilter = document.getElementById(
+    "codingHistoryFavoriteFilter"
   ).value;
 
   const historyItems = document.getElementById("codingHistoryItems");
@@ -2142,6 +2147,7 @@ function filterCodingHistory() {
   cards.forEach(card => {
     const text = card.textContent.toLowerCase();
     const createdAt = new Date(card.dataset.createdAt);
+    const isFavorite = card.dataset.isFavorite === "true";
 
     let matchesDate = true;
 
@@ -2162,10 +2168,15 @@ function filterCodingHistory() {
 
     const matchesSearch = text.includes(searchInput);
 
-    card.style.display =
-      matchesDate && matchesSearch ? "" : "none";
+    const matchesFavorite =
+      favoriteFilter === "all" || isFavorite;
 
-    if (matchesDate && matchesSearch) {
+    const shouldShow =
+      matchesDate && matchesSearch && matchesFavorite;
+
+    card.style.display = shouldShow ? "" : "none";
+
+    if (shouldShow) {
       visibleCount++;
     }
   });
@@ -2184,7 +2195,8 @@ function filterCodingHistory() {
 
   emptyMessage.style.display =
     visibleCount === 0 ? "block" : "none";
-  }
+}
+
   
       
 initialize();
