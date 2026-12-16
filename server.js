@@ -2015,7 +2015,7 @@ app.get("/coding-history", async (req, res) => {
     }
 
     const rows = await databaseRequest(
-      "coding_history?select=id,task,language,request,input_code,reply,created_at" +
+      "coding_history?select=id,task,language,request,input_code,reply,created_at,is_favorite" +
       "&user_id=eq." + encodeURIComponent(userId) +
       "&order=created_at.desc&limit=50"
     );
