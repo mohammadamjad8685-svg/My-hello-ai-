@@ -1762,7 +1762,45 @@ duplicateButton.onclick = async (event) => {
   }
 };
 
-card.appendChild(duplicateButton);      
+card.appendChild(duplicateButton); 
+
+// Run Again Coding Task Button
+const runAgainButton = document.createElement("button");
+runAgainButton.className = "secondary";
+runAgainButton.textContent = "🔄 Run Again";
+runAgainButton.style.width = "100%";
+runAgainButton.style.marginTop = "8px";
+
+runAgainButton.onclick = async (event) => {
+  event.stopPropagation();
+
+  const confirmed = confirm(
+    "Kya tum is Coding Task ko dobara AI se run karna chahte ho?"
+  );
+
+  if (!confirmed) return;
+
+  try {
+    document.getElementById("codingTask").value = item.task;
+    document.getElementById("codingLanguage").value = item.language;
+    document.getElementById("codingRequest").value = item.request;
+    document.getElementById("codingInput").value = item.input_code || "";
+
+    runAgainButton.disabled = true;
+    runAgainButton.textContent = "⏳ Running...";
+
+    await sendCodingRequest();
+
+  } catch (error) {
+    alert("❌ " + error.message);
+  } finally {
+    runAgainButton.disabled = false;
+    runAgainButton.textContent = "🔄 Run Again";
+  }
+};
+
+card.appendChild(runAgainButton);
+      
 const exportButton = document.createElement("button");
 
 exportButton.className = "secondary";
