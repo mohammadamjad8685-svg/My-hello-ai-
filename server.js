@@ -2174,7 +2174,67 @@ request: request.trim()
     });
   }
 });
+// ---------------- DUPLICATE CODING HISTORY ----------------
 
+app.post("/coding-history/:id/duplicate", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const historyId = req.params.id;
+
+    if (!checkUserId(userId) || !checkUserId(historyId)) {
+      return res.status(400).json({
+        error: "Invalid user ID or history ID."
+      });
+    }
+
+    // Find original coding task
+    const rows = await databaseRequest(
+      "coding_history?select=task,language,request,input_code,reply" +
+      "&id=eq." + encodeURIComponent(historyId) +
+      "&user_id=eq." + encodeURIComponent(userId)
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({
+        error: "Original Coding History not found."
+      });
+    }
+
+    const original = rows[0];
+
+    // Create duplicate
+    const duplicatedRows = await databaseRequest(
+      "coding_history",
+      {
+        method: "POST",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          user_id: userId,
+          task: original.task,
+          language: original.language,
+          request: original.request,
+          input_code: original.input_code || "",
+          reply: original.reply
+        })
+      }
+    );
+
+    res.json({
+      success: true,
+      message: "Coding History duplicated successfully.",
+      history: duplicatedRows[0]
+    });
+
+  } catch (error) {
+    console.error("Coding History duplicate error:", error.message);
+
+    res.status(500).json({
+      error: "Coding History duplicate nahi ho payi."
+    });
+  }
+});
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
