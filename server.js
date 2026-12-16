@@ -2104,9 +2104,15 @@ app.put("/coding-history/:id", async (req, res) => {
   .trim()
   .toLowerCase();
 
+console.log(
+  "CODING HISTORY TASK DEBUG:",
+  JSON.stringify(task)
+);
+
 if (!allowedTasks.includes(normalizedTask)) {
   return res.status(400).json({
-    error: "Invalid coding task. Use generate, fix, explain or improve."
+    error: "Invalid coding task. Received: " +
+      JSON.stringify(task)
   });
 }
 
