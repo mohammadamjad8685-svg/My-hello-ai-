@@ -782,7 +782,11 @@ async function loadConversations() {
     exportButton.textContent = "📥 Export";
     exportButton.title = "Export conversation";
     exportButton.onclick = () => exportConversation(item.id);
-
+const pdfButton = document.createElement("button");
+pdfButton.className = "secondary";
+pdfButton.textContent = "📕 PDF";
+pdfButton.title = "Export conversation as PDF";
+pdfButton.onclick = () => exportConversationPDF(item.id);
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-conversation";
     deleteButton.textContent = "🗑️";
