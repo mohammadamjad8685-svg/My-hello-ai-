@@ -866,7 +866,59 @@ async function openConversation(id) {
     sendButton.disabled = false;
   }
 }
+// ---------------- EXPORT CONVERSATION ----------------
 
+async function exportConversation(conversationId) {
+  try {
+    const data = await apiRequest(
+      "/conversations/" + encodeURIComponent(conversationId) +
+      "/messages?userId=" + encodeURIComponent(userId)
+    );
+
+    const messages = data.messages || [];
+
+    if (messages.length === 0) {
+      alert("Is conversation mein export karne ke liye messages nahi hain.");
+      return;
+    }
+
+    const conversationText = messages.map(item => {
+      const role = item.role === "user" ? "You" : "MY HELLO AI";
+      const date = item.created_at
+        ? new Date(item.created_at).toLocaleString()
+        : "";
+
+      return role + (date ? " (" + date + ")" : "") +
+        "\n" + item.content;
+    }).join("\n\n------------------------------\n\n");
+
+    const content =
+      "MY HELLO AI - Conversation Export\n" +
+      "Created by Amjad\n\n" +
+      conversationText;
+
+    const blob = new Blob([content], {
+      type: "text/plain;charset=utf-8"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "MY-HELLO-AI-Conversation.txt";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    alert("✅ Conversation successfully exported!");
+
+  } catch (error) {
+    alert("❌ Export failed: " + error.message);
+  }
+}
 async function deleteConversation(id) {
   if (!confirm("Kya ye conversation permanently delete karni hai?")) {
     return;
