@@ -479,6 +479,15 @@ footer {
   <option value="30">Last 30 Days</option>
 </select>
   
+ 
+<select
+  id="codingHistoryFavoriteFilter"
+  onchange="filterCodingHistory()"
+  style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;border-radius:8px;border:1px solid #394762;background:#131c30;color:white;"
+>
+  <option value="all">📋 All Tasks</option>
+  <option value="favorites">⭐ Only Favorites</option>
+</select>
   
   <div id="codingHistoryItems"></div>
 </div>
