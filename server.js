@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const app = express();
 const multer = require("multer");
 const pdfParse = require("pdf-parse");
+const PDFDocument = require("pdfkit");
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 app.use(express.static("public"));
