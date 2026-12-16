@@ -2058,13 +2058,14 @@ card.appendChild(explanationButton);
   }
     }
 
+
 async function exportAllFavoriteTasks() {
   const button = document.getElementById(
     "exportAllFavoritesButton"
   );
 
   button.disabled = true;
-  button.textContent = "⏳ Preparing Favorites...";
+  button.textContent = "⏳ Preparing Backup...";
 
   try {
     const data = await apiRequest(
@@ -2084,45 +2085,33 @@ async function exportAllFavoriteTasks() {
       return;
     }
 
-    let content = "MY HELLO AI - FAVORITE CODING TASKS\n";
-    content += "Total Favorites: " + favorites.length + "\n";
-    content += "=".repeat(60) + "\n\n";
-
-    favorites.forEach((item, index) => {
-      const reply = (item.reply || "")
-        .replace(/&amp;/g, "&")
-        .replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">")
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'");
-
-      content += "FAVORITE TASK " + (index + 1) + "\n";
-      content += "-".repeat(60) + "\n";
-      content += "Task Type: " + item.task + "\n";
-      content += "Language: " + item.language + "\n";
-      content += "Request: " + item.request + "\n";
-      content += "Created: " +
-        new Date(item.created_at).toLocaleString() + "\n\n";
-
-      content += "INPUT CODE:\n";
-      content += (item.input_code || "No input code") + "\n\n";
-
-      content += "AI RESULT / CODE / EXPLANATION:\n";
-      content += reply + "\n\n";
-
-      content += "=".repeat(60) + "\n\n";
-    });
+    const backup = {
+      app: "MY HELLO AI",
+      backupType: "favorite-coding-tasks",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      totalTasks: favorites.length,
+      tasks: favorites.map(item => ({
+        task: item.task,
+        language: item.language,
+        request: item.request,
+        input_code: item.input_code || "",
+        reply: item.reply || "",
+        created_at: item.created_at,
+        is_favorite: true
+      }))
+    };
 
     const blob = new Blob(
-      [content],
-      { type: "text/plain;charset=utf-8" }
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json;charset=utf-8" }
     );
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
 
     link.href = url;
-    link.download = "MY-HELLO-AI-Favorite-Tasks.txt";
+    link.download = "MY-HELLO-AI-Favorites-Backup.json";
 
     document.body.appendChild(link);
     link.click();
@@ -2132,7 +2121,7 @@ async function exportAllFavoriteTasks() {
 
     alert(
       "✅ " + favorites.length +
-      " Favorite Coding Tasks successfully exported!"
+      " Favorite Tasks ka JSON Backup download ho gaya!"
     );
 
   } catch (error) {
@@ -2143,6 +2132,7 @@ async function exportAllFavoriteTasks() {
     button.textContent = "📦 Export All Favorite Tasks";
   }
 }
+
   
 
 // Save Edited Coding History
