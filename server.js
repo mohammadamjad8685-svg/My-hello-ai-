@@ -2292,6 +2292,142 @@ app.put("/coding-history/:id/favorite", async (req, res) => {
   }
 });
 
+ // ---------------- IMPORT FAVORITE CODING TASKS ----------------
+
+app.post("/coding-history/import-favorites", async (req, res) => {
+  try {
+    const userId = req.body.userId;
+    const backup = req.body.backup;
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID."
+      });
+    }
+
+    if (
+      !backup ||
+      backup.app !== "MY HELLO AI" ||
+      backup.backupType !== "favorite-coding-tasks" ||
+      backup.version !== 1 ||
+      !Array.isArray(backup.tasks) ||
+      backup.tasks.length === 0 ||
+      backup.tasks.length > 50
+    ) {
+      return res.status(400).json({
+        error: "Invalid backup file. Valid JSON backup select karo."
+      });
+    }
+
+    const allowedTasks = [
+      "generate",
+      "fix",
+      "explain",
+      "improve"
+    ];
+
+    const validTasks = [];
+
+    for (const item of backup.tasks) {
+      const task = String(item.task || "").trim().toLowerCase();
+      const language = String(item.language || "").trim();
+      const request = String(item.request || "").trim();
+      const inputCode = String(item.input_code || "");
+      const reply = String(item.reply || "");
+
+      if (
+        !allowedTasks.includes(task) ||
+        !language ||
+        language.length > 50 ||
+        !request ||
+        request.length > 5000 ||
+        inputCode.length > 100000 ||
+        !reply ||
+        reply.length > 200000
+      ) {
+        return res.status(400).json({
+          error: "Backup mein invalid ya incomplete task mila."
+        });
+      }
+
+      validTasks.push({
+        user_id: userId,
+        task,
+        language,
+        request,
+        input_code: inputCode,
+        reply,
+        is_favorite: true
+      });
+    }
+
+    // Existing records check
+    const existingRows = await databaseRequest(
+      "coding_history?select=task,language,request,input_code,reply" +
+      "&user_id=eq." + encodeURIComponent(userId)
+    );
+
+    const existingKeys = new Set(
+      (existingRows || []).map(item =>
+        JSON.stringify([
+          item.task,
+          item.language,
+          item.request,
+          item.input_code || "",
+          item.reply || ""
+        ])
+      )
+    );
+
+    const newTasks = validTasks.filter(item => {
+      const key = JSON.stringify([
+        item.task,
+        item.language,
+        item.request,
+        item.input_code,
+        item.reply
+      ]);
+
+      return !existingKeys.has(key);
+    });
+
+    if (newTasks.length === 0) {
+      return res.json({
+        success: true,
+        imported: 0,
+        skipped: validTasks.length,
+        message: "Saare tasks pehle se available hain."
+      });
+    }
+
+    const insertedRows = await databaseRequest(
+      "coding_history",
+      {
+        method: "POST",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify(newTasks)
+      }
+    );
+
+    res.json({
+      success: true,
+      imported: insertedRows.length,
+      skipped: validTasks.length - insertedRows.length,
+      message: "Favorite Coding Tasks successfully imported."
+    });
+
+  } catch (error) {
+    console.error("Favorite import error:", error.message);
+
+    res.status(500).json({
+      error: "Favorite Tasks import nahi ho paye."
+    });
+  }
+});
+
+
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
