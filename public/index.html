@@ -497,7 +497,21 @@ footer {
 >
   📦 Export All Favorite Tasks
 </button>
-  
+  <div class="controls">
+  <input
+    type="file"
+    id="favoriteBackupFile"
+    accept=".json,application/json"
+  >
+
+  <button
+    class="secondary"
+    onclick="importFavoriteTasks()"
+    id="importFavoritesButton"
+  >
+    📥 Import Favorite Tasks
+  </button>
+  </div>
   <div id="codingHistoryItems"></div>
 </div>
 
