@@ -753,6 +753,7 @@ function showWelcome() {
   );
 }
 
+
 async function loadConversations() {
   const data = await apiRequest(
     "/conversations?userId=" + encodeURIComponent(userId)
@@ -774,8 +775,13 @@ async function loadConversations() {
     const openButton = document.createElement("button");
     openButton.className = "open-conversation";
     openButton.textContent = "💬 " + (item.title || "New Chat");
-
     openButton.onclick = () => openConversation(item.id);
+
+    const exportButton = document.createElement("button");
+    exportButton.className = "secondary";
+    exportButton.textContent = "📥 Export";
+    exportButton.title = "Export conversation";
+    exportButton.onclick = () => exportConversation(item.id);
 
     const deleteButton = document.createElement("button");
     deleteButton.className = "delete-conversation";
@@ -784,10 +790,13 @@ async function loadConversations() {
     deleteButton.onclick = () => deleteConversation(item.id);
 
     row.appendChild(openButton);
+    row.appendChild(exportButton);
     row.appendChild(deleteButton);
+
     conversationList.appendChild(row);
   });
 }
+
 
 async function showHistory() {
   try {
