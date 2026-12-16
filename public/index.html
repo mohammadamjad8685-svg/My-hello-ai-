@@ -1715,6 +1715,54 @@ editButton.onclick = (event) => {
 };
 
 card.appendChild(editButton);
+// Duplicate Coding History Button
+const duplicateButton = document.createElement("button");
+
+duplicateButton.className = "secondary";
+duplicateButton.textContent = "📑 Duplicate Task";
+duplicateButton.style.width = "100%";
+duplicateButton.style.marginTop = "8px";
+
+duplicateButton.onclick = async (event) => {
+  event.stopPropagation();
+
+  const confirmed = confirm(
+    "Kya tum is Coding Task ki ek copy banana chahte ho?"
+  );
+
+  if (!confirmed) return;
+
+  duplicateButton.disabled = true;
+  duplicateButton.textContent = "⏳ Duplicating...";
+
+  try {
+    const result = await apiRequest(
+      "/coding-history/" +
+      encodeURIComponent(item.id) +
+      "/duplicate?userId=" +
+      encodeURIComponent(userId),
+      {
+        method: "POST"
+      }
+    );
+
+    if (!result.success) {
+      throw new Error("Duplicate Task create nahi hua.");
+    }
+
+    alert("✅ Coding Task successfully duplicated!");
+
+    await loadCodingHistory();
+
+  } catch (error) {
+    alert("❌ " + error.message);
+
+    duplicateButton.disabled = false;
+    duplicateButton.textContent = "📑 Duplicate Task";
+  }
+};
+
+card.appendChild(duplicateButton);      
 const exportButton = document.createElement("button");
 
 exportButton.className = "secondary";
