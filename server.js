@@ -2235,6 +2235,63 @@ app.post("/coding-history/:id/duplicate", async (req, res) => {
     });
   }
 });
+
+// ---------------- CODING HISTORY FAVORITE ----------------
+
+app.put("/coding-history/:id/favorite", async (req, res) => {
+  try {
+    const userId = req.query.userId;
+    const historyId = req.params.id;
+    const isFavorite = req.body.isFavorite;
+
+    if (!checkUserId(userId) || !checkUserId(historyId)) {
+      return res.status(400).json({
+        error: "Invalid user ID or history ID."
+      });
+    }
+
+    if (typeof isFavorite !== "boolean") {
+      return res.status(400).json({
+        error: "Invalid favorite value."
+      });
+    }
+
+    const rows = await databaseRequest(
+      "coding_history?id=eq." +
+      encodeURIComponent(historyId) +
+      "&user_id=eq." +
+      encodeURIComponent(userId),
+      {
+        method: "PATCH",
+        headers: {
+          Prefer: "return=representation"
+        },
+        body: JSON.stringify({
+          is_favorite: isFavorite
+        })
+      }
+    );
+
+    if (!rows || rows.length === 0) {
+      return res.status(404).json({
+        error: "Coding History not found."
+      });
+    }
+
+    res.json({
+      success: true,
+      isFavorite: rows[0].is_favorite
+    });
+
+  } catch (error) {
+    console.error("Favorite update error:", error.message);
+
+    res.status(500).json({
+      error: "Favorite update nahi ho paya."
+    });
+  }
+});
+
 // ---------------- START SERVER ----------------
 
 const PORT = process.env.PORT || 3000;
