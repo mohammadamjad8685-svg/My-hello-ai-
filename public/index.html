@@ -1610,6 +1610,7 @@ async function loadCodingHistory() {
     data.history.forEach((item) => {
       const card = document.createElement("div");
 card.dataset.createdAt = item.created_at;
+  card.dataset.isFavorite = String(item.is_favorite === true);    
       card.style.padding = "12px";
       card.style.marginTop = "10px";
       card.style.background = "#202b40";
