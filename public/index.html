@@ -1851,7 +1851,8 @@ favoriteButton.onclick = async (event) => {
     }
 
     item.is_favorite = result.isFavorite;
-
+card.dataset.isFavorite = String(item.is_favorite === true);
+filterCodingHistory();
     updateFavoriteButton();
 
   } catch (error) {
