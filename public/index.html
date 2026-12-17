@@ -1979,7 +1979,99 @@ function clearPlaygroundCode() {
   document.getElementById("playgroundStatus").textContent =
     "🧹 Playground cleared!";
 }
-  
+ // ---------------- PLAYGROUND PROJECTS ----------------
+
+function getPlaygroundProjects() {
+  return JSON.parse(
+    localStorage.getItem("my_hello_ai_playground_projects") || "{}"
+  );
+}
+
+function refreshPlaygroundProjects() {
+  const projects = getPlaygroundProjects();
+  const select = document.getElementById("savedPlaygroundProjects");
+
+  select.innerHTML = '<option value="">Select Saved Project</option>';
+
+  Object.keys(projects).forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+}
+
+function savePlaygroundProject() {
+  const name = document.getElementById("playgroundProjectName").value.trim();
+  const language = document.getElementById("playgroundLanguage").value;
+  const code = document.getElementById("playgroundCode").value;
+  const status = document.getElementById("playgroundStatus");
+
+  if (!name || !code.trim()) {
+    status.textContent = "Project name aur code dono likho.";
+    return;
+  }
+
+  try {
+    const projects = getPlaygroundProjects();
+
+    projects[name] = { language, code };
+
+    localStorage.setItem(
+      "my_hello_ai_playground_projects",
+      JSON.stringify(projects)
+    );
+
+    refreshPlaygroundProjects();
+    document.getElementById("savedPlaygroundProjects").value = name;
+
+    status.textContent = "✅ Project successfully saved!";
+  } catch (error) {
+    status.textContent = "❌ Save failed: " + error.message;
+  }
+}
+
+function loadPlaygroundProject() {
+  const name = document.getElementById("savedPlaygroundProjects").value;
+  const projects = getPlaygroundProjects();
+  const status = document.getElementById("playgroundStatus");
+
+  if (!name || !projects[name]) {
+    status.textContent = "Pehle saved project select karo.";
+    return;
+  }
+
+  document.getElementById("playgroundProjectName").value = name;
+  document.getElementById("playgroundLanguage").value = projects[name].language;
+  document.getElementById("playgroundCode").value = projects[name].code;
+
+  status.textContent = "✅ Project loaded successfully!";
+}
+
+function deletePlaygroundProject() {
+  const name = document.getElementById("savedPlaygroundProjects").value;
+  const status = document.getElementById("playgroundStatus");
+
+  if (!name) {
+    status.textContent = "Pehle project select karo.";
+    return;
+  }
+
+  const projects = getPlaygroundProjects();
+
+  delete projects[name];
+
+  localStorage.setItem(
+    "my_hello_ai_playground_projects",
+    JSON.stringify(projects)
+  );
+
+  refreshPlaygroundProjects();
+
+  status.textContent = "🗑️ Project deleted!";
+}
+
+// END PLAYGROUND PROJECTS 
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
