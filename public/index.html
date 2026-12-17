@@ -61,24 +61,34 @@ header p { color: #94a3b8; font-size: 13px; }
   gap: 8px;
 }
 
+
 .conversation-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 7px;
+  width: 100%;
 }
 
 .open-conversation {
-  flex: 1;
+  flex: 1 1 100%;
+  width: 100%;
   min-width: 0;
   text-align: left;
   background: #202b40;
   overflow-wrap: anywhere;
 }
 
+.conversation-item > button:not(.open-conversation):not(.delete-conversation) {
+  flex: 1 1 95px;
+}
+
 .delete-conversation {
   background: #7f1d35;
   padding: 10px;
+  flex: 0 0 48px;
 }
+
 
 #chat {
   height: 52vh;
