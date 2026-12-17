@@ -643,7 +643,41 @@ footer {
     <button class="danger" onclick="clearPlaygroundCode()">🧹 Clear</button>
   </div>
 
-  <p id="playgroundStatus"></p>
+  <!-- SAVE AND LOAD PROJECTS -->
+
+<div style="margin-top:15px;">
+
+  <input
+    type="text"
+    id="playgroundProjectName"
+    placeholder="Enter project name..."
+    style="width:100%;box-sizing:border-box;padding:12px;margin-bottom:10px;"
+  >
+
+  <button onclick="savePlaygroundProject()">
+    💾 Save Project
+  </button>
+
+  <select
+    id="savedPlaygroundProjects"
+    style="width:100%;padding:12px;margin-top:10px;"
+  >
+    <option value="">Select Saved Project</option>
+  </select>
+
+  <button class="secondary" onclick="loadPlaygroundProject()">
+    📂 Load Project
+  </button>
+
+  <button class="danger" onclick="deletePlaygroundProject()">
+    🗑️ Delete Project
+  </button>
+
+</div>
+
+<p id="playgroundStatus"></p>
+
+<!-- END SAVE AND LOAD PROJECTS -->
 
   <h4 style="color:#b69cff;">🌐 Live Preview</h4>
 
