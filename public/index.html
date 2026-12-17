@@ -1049,6 +1049,55 @@ async function exportConversationPDF(conversationId) {
       }
           
   
+// ---------------- SHARE CONVERSATION ----------------
+
+async function shareConversation(conversationId) {
+  try {
+    const data = await apiRequest(
+      "/conversations/" + encodeURIComponent(conversationId) +
+      "/messages?userId=" + encodeURIComponent(userId)
+    );
+
+    const messages = data.messages || [];
+
+    if (!messages.length) {
+      alert("Is conversation mein share karne ke liye messages nahi hain.");
+      return;
+    }
+
+    const conversationText = messages.map(item => {
+      const role = item.role === "user" ? "You" : "MY HELLO AI";
+      const date = item.created_at
+        ? new Date(item.created_at).toLocaleString()
+        : "";
+
+      return role + (date ? " (" + date + ")" : "") +
+        "\n" + item.content;
+    }).join("\n\n------------------------------\n\n");
+
+    const shareData = {
+      title: "MY HELLO AI Conversation",
+      text:
+        "MY HELLO AI - Created by Amjad\n\n" +
+        conversationText
+    };
+
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(shareData.text);
+      alert("✅ Conversation copied! Ab WhatsApp ya doosre app mein paste karo.");
+    } else {
+      throw new Error("Sharing aur clipboard dono available nahi hain.");
+    }
+
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("❌ Share failed: " + error.message);
+    }
+  }
+}
+
 async function deleteConversation(id) {
   if (!confirm("Kya ye conversation permanently delete karni hai?")) {
     return;
