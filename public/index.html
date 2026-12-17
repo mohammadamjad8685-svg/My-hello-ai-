@@ -658,12 +658,37 @@ footer {
     💾 Save Project
   </button>
 
-  <select
-    id="savedPlaygroundProjects"
-    style="width:100%;padding:12px;margin-top:10px;"
-  >
-    <option value="">Select Saved Project</option>
-  </select>
+  <!-- SEARCH PROJECTS -->
+
+<input
+  type="text"
+  id="searchPlaygroundProjects"
+  placeholder="🔍 Search saved projects..."
+  oninput="searchPlaygroundProjects()"
+  style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;"
+>
+
+<!-- SAVED PROJECT LIST -->
+
+<select
+  id="savedPlaygroundProjects"
+  style="width:100%;padding:12px;margin-top:10px;"
+>
+  <option value="">Select Saved Project</option>
+</select>
+
+<!-- RENAME PROJECT -->
+
+<input
+  type="text"
+  id="renamePlaygroundProject"
+  placeholder="Enter new project name..."
+  style="width:100%;box-sizing:border-box;padding:12px;margin-top:10px;"
+>
+
+<button class="secondary" onclick="renamePlaygroundProject()">
+  ✏️ Rename Project
+</button>
 
   <button class="secondary" onclick="loadPlaygroundProject()">
     📂 Load Project
