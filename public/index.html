@@ -2095,7 +2095,80 @@ function deletePlaygroundProject() {
 
   status.textContent = "🗑️ Project deleted!";
 }
+// ---------------- SEARCH PLAYGROUND PROJECTS ----------------
 
+function searchPlaygroundProjects() {
+  const search = document
+    .getElementById("searchPlaygroundProjects")
+    .value.trim().toLowerCase();
+
+  const projects = getPlaygroundProjects();
+  const select = document.getElementById("savedPlaygroundProjects");
+  const previousValue = select.value;
+
+  select.innerHTML = '<option value="">Select Saved Project</option>';
+
+  Object.keys(projects)
+    .filter(name => name.toLowerCase().includes(search))
+    .forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    });
+
+  if (projects[previousValue] &&
+      previousValue.toLowerCase().includes(search)) {
+    select.value = previousValue;
+  }
+}
+
+// ---------------- RENAME PLAYGROUND PROJECT ----------------
+
+function renamePlaygroundProject() {
+  const oldName = document.getElementById("savedPlaygroundProjects").value;
+  const newName = document.getElementById("renamePlaygroundProject").value.trim();
+  const status = document.getElementById("playgroundStatus");
+
+  if (!oldName) {
+    status.textContent = "Pehle project select karo.";
+    return;
+  }
+
+  if (!newName) {
+    status.textContent = "Naya project name likho.";
+    return;
+  }
+
+  const projects = getPlaygroundProjects();
+
+  if (newName === oldName) {
+    status.textContent = "Ye project name pehle se same hai.";
+    return;
+  }
+
+  if (projects[newName]) {
+    status.textContent = "Is naam ka project already exists.";
+    return;
+  }
+
+  projects[newName] = projects[oldName];
+  delete projects[oldName];
+
+  localStorage.setItem(
+    "my_hello_ai_playground_projects",
+    JSON.stringify(projects)
+  );
+
+  refreshPlaygroundProjects();
+  document.getElementById("savedPlaygroundProjects").value = newName;
+  document.getElementById("playgroundProjectName").value = newName;
+  document.getElementById("renamePlaygroundProject").value = "";
+
+  status.textContent = "✅ Project renamed successfully!";
+}
+
+// END SEARCH AND RENAME
 // END PLAYGROUND PROJECTS 
 // ---------------- AI CODING ASSISTANT ----------------
 
