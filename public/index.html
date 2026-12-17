@@ -589,6 +589,74 @@ footer {
   </button>
 </section>
   
+<!-- AI CODE PLAYGROUND -->
+
+<section id="codePlayground" style="
+  display:none;
+  margin-top:20px;
+  padding:15px;
+  background:#131c30;
+  border:1px solid #394762;
+  border-radius:15px;
+">
+
+  <h3 style="color:#b69cff;">💻 AI Code Playground</h3>
+
+  <label>Choose Language</label>
+  <select id="playgroundLanguage" style="
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    background:#202b40;
+    color:white;
+    border-radius:10px;
+  ">
+    <option value="html">HTML</option>
+    <option value="css">CSS</option>
+    <option value="javascript">JavaScript</option>
+  </select>
+
+  <label>Write Your Code</label>
+  <textarea id="playgroundCode" rows="12" placeholder="Write your HTML, CSS or JavaScript code here..." style="
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin-top:8px;
+    background:#080d1b;
+    color:#d1fae5;
+    border:1px solid #394762;
+    border-radius:10px;
+    font-family:monospace;
+    font-size:14px;
+  "></textarea>
+
+  <div class="controls">
+    <button onclick="runPlaygroundCode()">▶️ Run Code</button>
+    <button class="secondary" onclick="copyPlaygroundCode()">📋 Copy</button>
+    <button class="secondary" onclick="downloadPlaygroundCode()">📥 Download</button>
+    <button class="danger" onclick="clearPlaygroundCode()">🧹 Clear</button>
+  </div>
+
+  <p id="playgroundStatus"></p>
+
+  <h4 style="color:#b69cff;">🌐 Live Preview</h4>
+
+  <iframe id="playgroundPreview" title="Code Playground Preview" sandbox="allow-scripts" style="
+    width:100%;
+    height:300px;
+    background:white;
+    border:1px solid #394762;
+    border-radius:10px;
+  "></iframe>
+
+  <button class="secondary" onclick="document.getElementById('codePlayground').style.display='none'" style="width:100%;margin-top:12px;">
+    ✖ Close Playground
+  </button>
+
+</section>
+
+<!-- END AI CODE PLAYGROUND -->
+  
 <button id="clearMemory" class="danger" onclick="clearMemory()">
   🗑️ Clear Old Smart Memory
 </button>
