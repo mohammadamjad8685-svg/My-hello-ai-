@@ -1823,6 +1823,123 @@ function addCodeBlock(codeText, codeLanguage, output, status, language) {
 }
 
 
+// ---------------- AI CODE PLAYGROUND ----------------
+
+function runPlaygroundCode() {
+  const language = document.getElementById("playgroundLanguage").value;
+  const code = document.getElementById("playgroundCode").value;
+  const preview = document.getElementById("playgroundPreview");
+  const status = document.getElementById("playgroundStatus");
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  if (language === "html") {
+    preview.srcdoc = code;
+  } else if (language === "css") {
+    preview.srcdoc = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <style>${code}</style>
+      </head>
+      <body>
+        <h2>CSS Live Preview</h2>
+        <p>Yahan tumhara CSS preview dikhega.</p>
+        <button>Sample Button</button>
+      </body>
+      </html>
+    `;
+  } else if (language === "javascript") {
+    preview.srcdoc = `
+      <!DOCTYPE html>
+      <html>
+      <body>
+        <h3>JavaScript Preview</h3>
+        <div id="result">JavaScript running...</div>
+        <script>
+          try {
+            ${code}
+          } catch (error) {
+            document.getElementById("result").textContent =
+              "Error: " + error.message;
+          }
+        <\/script>
+      </body>
+      </html>
+    `;
+  }
+
+  status.textContent = "✅ Code preview updated!";
+}
+
+function copyPlaygroundCode() {
+  const code = document.getElementById("playgroundCode").value;
+  const status = document.getElementById("playgroundStatus");
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(code)
+      .then(() => {
+        status.textContent = "✅ Code copied!";
+      })
+      .catch(() => {
+        status.textContent = "❌ Copy failed.";
+      });
+  } else {
+    status.textContent = "Clipboard available nahi hai.";
+  }
+}
+
+function downloadPlaygroundCode() {
+  const code = document.getElementById("playgroundCode").value;
+  const language = document.getElementById("playgroundLanguage").value;
+
+  if (!code.trim()) {
+    document.getElementById("playgroundStatus").textContent =
+      "Pehle code likho.";
+    return;
+  }
+
+  const extensions = {
+    html: "html",
+    css: "css",
+    javascript: "js"
+  };
+
+  const blob = new Blob([code], {
+    type: "text/plain;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "my-hello-ai-code." + extensions[language];
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  document.getElementById("playgroundStatus").textContent =
+    "✅ Code downloaded!";
+}
+
+function clearPlaygroundCode() {
+  document.getElementById("playgroundCode").value = "";
+  document.getElementById("playgroundPreview").srcdoc = "";
+  document.getElementById("playgroundStatus").textContent =
+    "🧹 Playground cleared!";
+}
+  
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
