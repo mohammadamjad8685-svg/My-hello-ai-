@@ -689,7 +689,24 @@ footer {
 <button class="secondary" onclick="renamePlaygroundProject()">
   ✏️ Rename Project
 </button>
+<!-- PROJECT BACKUP AND RESTORE -->
 
+<button class="secondary" onclick="exportPlaygroundBackup()">
+  💾 Export Backup
+</button>
+
+<input
+  type="file"
+  id="playgroundBackupFile"
+  accept=".json,application/json"
+  style="width:100%;margin-top:12px;"
+>
+
+<button class="secondary" onclick="importPlaygroundBackup()">
+  📥 Import Backup
+</button>
+
+<!-- END PROJECT BACKUP AND RESTORE -->
   <button class="secondary" onclick="loadPlaygroundProject()">
     📂 Load Project
   </button>
