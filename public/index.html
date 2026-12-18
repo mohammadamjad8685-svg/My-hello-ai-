@@ -720,7 +720,77 @@ footer {
 <p id="playgroundStatus"></p>
 
 <!-- END SAVE AND LOAD PROJECTS -->
+<!-- MULTI FILE CODE EDITOR -->
 
+<div id="multiFileEditor" style="
+  margin-top:20px;
+  padding:15px;
+  background:#18243a;
+  border:1px solid #394762;
+  border-radius:12px;
+">
+
+  <h3 style="color:#b69cff;">📁 Multi-File Editor</h3>
+
+  <label>Choose File</label>
+
+  <select id="multiFileSelect" onchange="switchMultiFile()" style="
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    background:#202b40;
+    color:white;
+    border-radius:10px;
+  ">
+    <option value="html">📄 index.html</option>
+    <option value="css">🎨 style.css</option>
+    <option value="javascript">⚙️ script.js</option>
+  </select>
+
+  <label id="multiFileLabel">Editing: index.html</label>
+
+  <textarea
+    id="multiFileCode"
+    rows="12"
+    placeholder="Write your code here..."
+    style="
+      width:100%;
+      box-sizing:border-box;
+      padding:12px;
+      margin-top:8px;
+      background:#080d1b;
+      color:#d1fae5;
+      border:1px solid #394762;
+      border-radius:10px;
+      font-family:monospace;
+      font-size:14px;
+    "
+  ></textarea>
+
+  <button onclick="runMultiFileProject()">
+    ▶️ Run Multi-File Project
+  </button>
+
+  <p id="multiFileStatus"></p>
+
+  <h4 style="color:#b69cff;">🌐 Project Preview</h4>
+
+  <iframe
+    id="multiFilePreview"
+    title="Multi-File Project Preview"
+    sandbox="allow-scripts"
+    style="
+      width:100%;
+      height:300px;
+      background:white;
+      border:1px solid #394762;
+      border-radius:10px;
+    "
+  ></iframe>
+
+</div>
+
+<!-- END MULTI FILE CODE EDITOR -->
   <h4 style="color:#b69cff;">🌐 Live Preview</h4>
 
   <iframe id="playgroundPreview" title="Code Playground Preview" sandbox="allow-scripts" style="
