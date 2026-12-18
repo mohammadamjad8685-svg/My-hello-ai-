@@ -2387,6 +2387,79 @@ async function importPlaygroundBackup() {
 // END BACKUP AND RESTORE
 // END SEARCH AND RENAME
 // END PLAYGROUND PROJECTS 
+  // ---------------- MULTI FILE EDITOR ----------------
+
+const multiFileData = {
+  html: "",
+  css: "",
+  javascript: ""
+};
+
+let currentMultiFile = "html";
+
+function switchMultiFile() {
+  const editor = document.getElementById("multiFileCode");
+  const selector = document.getElementById("multiFileSelect");
+  const label = document.getElementById("multiFileLabel");
+
+  if (!editor || !selector || !label) return;
+
+  // Save current file before switching
+  multiFileData[currentMultiFile] = editor.value;
+
+  currentMultiFile = selector.value;
+
+  const fileNames = {
+    html: "index.html",
+    css: "style.css",
+    javascript: "script.js"
+  };
+
+  label.textContent = "Editing: " + fileNames[currentMultiFile];
+  editor.value = multiFileData[currentMultiFile];
+}
+
+function runMultiFileProject() {
+  const editor = document.getElementById("multiFileCode");
+  const status = document.getElementById("multiFileStatus");
+  const preview = document.getElementById("multiFilePreview");
+
+  if (!editor || !status || !preview) return;
+
+  multiFileData[currentMultiFile] = editor.value;
+
+  const html = multiFileData.html;
+  const css = multiFileData.css;
+  const js = multiFileData.javascript;
+
+  let finalHTML = html.trim();
+
+  if (!finalHTML) {
+    finalHTML = "<!DOCTYPE html><html><head></head><body></body></html>";
+  }
+
+  const styleTag = "<style>\n" + css + "\n</style>";
+  const scriptTag = "<script>\n" +
+    js.replace(/<\/script/gi, "<\\/script") +
+    "\n<\/script>";
+
+  if (/<\/head>/i.test(finalHTML)) {
+    finalHTML = finalHTML.replace(/<\/head>/i, styleTag + "\n</head>");
+  } else {
+    finalHTML = styleTag + finalHTML;
+  }
+
+  if (/<\/body>/i.test(finalHTML)) {
+    finalHTML = finalHTML.replace(/<\/body>/i, scriptTag + "\n</body>");
+  } else {
+    finalHTML += scriptTag;
+  }
+
+  preview.srcdoc = finalHTML;
+  status.textContent = "✅ Multi-File Project is running!";
+}
+
+// ---------------- END MULTI FILE EDITOR ----------------
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
