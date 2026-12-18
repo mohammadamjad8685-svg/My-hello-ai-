@@ -2184,7 +2184,137 @@ function renamePlaygroundProject() {
 
   status.textContent = "✅ Project renamed successfully!";
 }
+// ---------------- EXPORT PROJECT BACKUP ----------------
 
+function exportPlaygroundBackup() {
+  try {
+    const projects = getPlaygroundProjects();
+
+    if (Object.keys(projects).length === 0) {
+      document.getElementById("playgroundStatus").textContent =
+        "Pehle koi project save karo.";
+      return;
+    }
+
+    const backup = {
+      app: "MY HELLO AI",
+      backupType: "playground-projects",
+      version: 1,
+      projects: projects
+    };
+
+    const blob = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: "application/json" }
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "MY-HELLO-AI-Projects-Backup.json";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    document.getElementById("playgroundStatus").textContent =
+      "✅ Backup downloaded successfully!";
+
+  } catch (error) {
+    document.getElementById("playgroundStatus").textContent =
+      "❌ Backup failed: " + error.message;
+  }
+}
+
+// ---------------- IMPORT PROJECT BACKUP ----------------
+
+async function importPlaygroundBackup() {
+  const fileInput = document.getElementById("playgroundBackupFile");
+  const status = document.getElementById("playgroundStatus");
+  const file = fileInput.files[0];
+
+  if (!file) {
+    status.textContent = "Pehle backup JSON file select karo.";
+    return;
+  }
+
+  if (file.size > 1024 * 1024) {
+    status.textContent = "❌ Backup file 1 MB se chhoti honi chahiye.";
+    return;
+  }
+
+  try {
+    const backup = JSON.parse(await file.text());
+
+    if (
+      backup.app !== "MY HELLO AI" ||
+      backup.backupType !== "playground-projects" ||
+      backup.version !== 1 ||
+      !backup.projects ||
+      typeof backup.projects !== "object" ||
+      Array.isArray(backup.projects)
+    ) {
+      throw new Error("Invalid MY HELLO AI backup file.");
+    }
+
+    const names = Object.keys(backup.projects);
+
+    if (names.length > 100) {
+      throw new Error("Backup mein maximum 100 projects allowed hain.");
+    }
+
+    const validLanguages = ["html", "css", "javascript"];
+
+    for (const name of names) {
+      const project = backup.projects[name];
+
+      if (
+        !name.trim() ||
+        name.length > 100 ||
+        !project ||
+        typeof project !== "object" ||
+        !validLanguages.includes(project.language) ||
+        typeof project.code !== "string"
+      ) {
+        throw new Error("Backup mein invalid project mila: " + name);
+      }
+    }
+
+    const projects = getPlaygroundProjects();
+    let imported = 0;
+    let skipped = 0;
+
+    names.forEach(name => {
+      if (Object.prototype.hasOwnProperty.call(projects, name)) {
+        skipped++;
+      } else {
+        projects[name] = backup.projects[name];
+        imported++;
+      }
+    });
+
+    localStorage.setItem(
+      "my_hello_ai_playground_projects",
+      JSON.stringify(projects)
+    );
+
+    refreshPlaygroundProjects();
+
+    status.textContent =
+      "✅ Imported: " + imported +
+      " | Skipped: " + skipped;
+
+    fileInput.value = "";
+
+  } catch (error) {
+    status.textContent = "❌ Import failed: " + error.message;
+  }
+}
+
+// END BACKUP AND RESTORE
 // END SEARCH AND RENAME
 // END PLAYGROUND PROJECTS 
 // ---------------- AI CODING ASSISTANT ----------------
