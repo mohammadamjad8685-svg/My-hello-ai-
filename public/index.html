@@ -2749,6 +2749,57 @@ function loadMultiFileVersionHistory() {
   status.textContent =
     "✅ " + projectVersions.length + " version(s) found.";
 }
+  // RESTORE MULTI-FILE PROJECT VERSION
+
+function restoreMultiFileVersion() {
+  const projectSelect = document.getElementById("savedMultiProjects");
+  const versionSelect = document.getElementById("multiFileVersionSelect");
+  const status = document.getElementById("multiFileVersionStatus");
+
+  const projectName = projectSelect.value;
+  const versionIndex = versionSelect.value;
+
+  if (!projectName) {
+    status.textContent = "Please select a project first.";
+    return;
+  }
+
+  if (versionIndex === "") {
+    status.textContent = "Please select a version first.";
+    return;
+  }
+
+  const versions = getMultiFileVersions();
+  const projectVersions = versions[projectName] || [];
+  const selectedVersion = projectVersions[Number(versionIndex)];
+
+  if (!selectedVersion) {
+    status.textContent = "Selected version not found.";
+    return;
+  }
+
+  const confirmed = confirm(
+    "Restore this version into the editor? Your current editor content will be replaced."
+  );
+
+  if (!confirmed) return;
+
+  multiFileData.html = selectedVersion.html;
+  multiFileData.css = selectedVersion.css;
+  multiFileData.javascript = selectedVersion.javascript;
+
+  currentMultiFile = "html";
+
+  document.getElementById("multiFileSelect").value = "html";
+  document.getElementById("multiFileLabel").textContent =
+    "Editing: index.html";
+
+  document.getElementById("multiFileCode").value =
+    multiFileData.html;
+
+  status.textContent =
+    "✅ Version restored! Save Project to update the saved project.";
+}
 function getMultiFileProjects() {
   try {
     return JSON.parse(
