@@ -2833,7 +2833,7 @@ function renameMultiFileProject() {
   // ---------------- AI MULTI-FILE PROJECT JAVASCRIPT ----------------
 
 let pendingMultiFileAIResult = null;
-
+let previousMultiFileAIState = null;
 async function sendMultiFileAIRequest() {
   const task = document.getElementById("multiFileAITask").value;
   const request = document.getElementById("multiFileAIRequest").value.trim();
