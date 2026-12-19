@@ -772,7 +772,75 @@ footer {
   </button>
 
   <p id="multiFileStatus"></p>
+<!-- MULTI FILE PROJECT MANAGEMENT -->
 
+<div style="
+  margin-top:15px;
+  padding:12px;
+  background:#202b40;
+  border-radius:10px;
+">
+
+  <h4 style="color:#b69cff;">
+    📁 Multi-File Project Management
+  </h4>
+
+  <label>Project Name</label>
+
+  <input
+    type="text"
+    id="multiProjectName"
+    placeholder="Enter project name..."
+    style="
+      width:100%;
+      box-sizing:border-box;
+      padding:12px;
+      margin:8px 0;
+      background:#080d1b;
+      color:white;
+      border:1px solid #394762;
+      border-radius:8px;
+    "
+  >
+
+  <button onclick="saveMultiFileProject()">
+    💾 Save Project
+  </button>
+
+  <label style="display:block;margin-top:15px;">
+    Saved Projects
+  </label>
+
+  <select
+    id="savedMultiProjects"
+    style="
+      width:100%;
+      padding:12px;
+      margin:8px 0;
+      background:#080d1b;
+      color:white;
+      border-radius:8px;
+    "
+  >
+    <option value="">Select Project</option>
+  </select>
+
+  <div class="controls">
+    <button onclick="loadMultiFileProject()">
+      📂 Load Project
+    </button>
+
+    <button
+      class="danger"
+      onclick="deleteMultiFileProject()"
+    >
+      🗑️ Delete Project
+    </button>
+  </div>
+
+</div>
+
+<!-- END MULTI FILE PROJECT MANAGEMENT -->
   <h4 style="color:#b69cff;">🌐 Project Preview</h4>
 
   <iframe
