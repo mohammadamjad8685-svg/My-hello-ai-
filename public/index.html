@@ -915,7 +915,50 @@ footer {
   </button>
 
   <p id="multiFileVersionStatus"></p>
+<!-- VERSION COMPARISON -->
 
+<div id="multiFileVersionCompare" style="
+  margin-top:15px;
+  padding:15px;
+  background:#080d1b;
+  border:1px solid #6040a0;
+  border-radius:10px;
+">
+
+  <h4 style="color:#b69cff;">
+    🔍 Compare Project Versions
+  </h4>
+
+  <label>First Version</label>
+
+  <select
+    id="compareVersionOne"
+    style="width:100%;padding:12px;margin:8px 0;"
+  >
+    <option value="">Select First Version</option>
+  </select>
+
+  <label>Second Version</label>
+
+  <select
+    id="compareVersionTwo"
+    style="width:100%;padding:12px;margin:8px 0;"
+  >
+    <option value="">Select Second Version</option>
+  </select>
+
+  <button
+    onclick="compareMultiFileVersions()"
+    style="width:100%;margin-top:10px;"
+  >
+    🔍 Compare Versions
+  </button>
+
+  <div id="multiFileCompareResult"></div>
+
+</div>
+
+<!-- END VERSION COMPARISON -->
 </div>
 
 <!-- END MULTI-FILE VERSION HISTORY -->
