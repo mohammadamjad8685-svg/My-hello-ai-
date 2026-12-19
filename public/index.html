@@ -2818,6 +2818,104 @@ function renameMultiFileProject() {
 }
 
 // ---------------- END MULTI FILE SEARCH AND RENAME ----------------
+  // ---------------- AI MULTI-FILE PROJECT JAVASCRIPT ----------------
+
+let pendingMultiFileAIResult = null;
+
+async function sendMultiFileAIRequest() {
+  const task = document.getElementById("multiFileAITask").value;
+  const request = document.getElementById("multiFileAIRequest").value.trim();
+
+  const button = document.getElementById("multiFileAIButton");
+  const status = document.getElementById("multiFileAIStatus");
+  const explanation = document.getElementById("multiFileAIExplanation");
+  const applyButton = document.getElementById("applyMultiFileAIButton");
+  const editor = document.getElementById("multiFileCode");
+
+  if (!request) {
+    status.textContent = "Please enter your request first.";
+    return;
+  }
+
+  // Save current editor content before sending
+  multiFileData[currentMultiFile] = editor.value;
+
+  pendingMultiFileAIResult = null;
+  applyButton.style.display = "none";
+  explanation.textContent = "";
+  button.disabled = true;
+  status.textContent = "⏳ AI is working on your project...";
+
+  try {
+    const data = await apiRequest("/multi-file-coding", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: userId,
+        task: task,
+        request: request,
+        files: {
+          html: multiFileData.html,
+          css: multiFileData.css,
+          javascript: multiFileData.javascript
+        }
+      })
+    });
+
+    if (
+      !data.success ||
+      !data.files ||
+      typeof data.files.html !== "string" ||
+      typeof data.files.css !== "string" ||
+      typeof data.files.javascript !== "string"
+    ) {
+      throw new Error(data.error || "Invalid AI response.");
+    }
+
+    pendingMultiFileAIResult = data.files;
+
+    explanation.textContent = data.explanation || "AI project response received.";
+
+    applyButton.style.display = "block";
+
+    status.textContent = "✅ AI completed the task! Review the explanation, then apply changes.";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function applyMultiFileAIResult() {
+  const status = document.getElementById("multiFileAIStatus");
+  const editor = document.getElementById("multiFileCode");
+  const selector = document.getElementById("multiFileSelect");
+  const label = document.getElementById("multiFileLabel");
+  const applyButton = document.getElementById("applyMultiFileAIButton");
+
+  if (!pendingMultiFileAIResult) {
+    status.textContent = "Please ask AI to generate project changes first.";
+    return;
+  }
+
+  // Apply all three updated files
+  multiFileData.html = pendingMultiFileAIResult.html;
+  multiFileData.css = pendingMultiFileAIResult.css;
+  multiFileData.javascript = pendingMultiFileAIResult.javascript;
+
+  // Show HTML file in the editor
+  currentMultiFile = "html";
+  selector.value = "html";
+  label.textContent = "Editing: index.html";
+  editor.value = multiFileData.html;
+
+  pendingMultiFileAIResult = null;
+  applyButton.style.display = "none";
+
+  status.textContent = "✅ AI changes applied! You can now run and save your project.";
+}
+
+// ---------------- END AI MULTI-FILE PROJECT JAVASCRIPT ----------------
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
