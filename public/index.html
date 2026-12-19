@@ -810,7 +810,46 @@ footer {
   <label style="display:block;margin-top:15px;">
     Saved Projects
   </label>
+<!-- MULTI FILE SEARCH AND RENAME -->
 
+<input
+  type="text"
+  id="searchMultiProjects"
+  placeholder="🔍 Search saved projects..."
+  oninput="searchMultiFileProjects()"
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin:10px 0;
+    background:#080d1b;
+    color:white;
+    border:1px solid #394762;
+    border-radius:8px;
+  "
+>
+
+<input
+  type="text"
+  id="renameMultiProject"
+  placeholder="Enter new project name..."
+  style="
+    width:100%;
+    box-sizing:border-box;
+    padding:12px;
+    margin:8px 0;
+    background:#080d1b;
+    color:white;
+    border:1px solid #394762;
+    border-radius:8px;
+  "
+>
+
+<button onclick="renameMultiFileProject()">
+  ✏️ Rename Project
+</button>
+
+<!-- END MULTI FILE SEARCH AND RENAME -->
   <select
     id="savedMultiProjects"
     style="
