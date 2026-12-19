@@ -2830,6 +2830,98 @@ function loadMultiFileCompareOptions() {
     selectTwo.appendChild(optionTwo);
   });
 }
+  // COMPARE MULTI-FILE PROJECT VERSIONS
+
+function compareMultiFileVersions() {
+  const projectName =
+    document.getElementById("savedMultiProjects").value;
+
+  const versionOne =
+    document.getElementById("compareVersionOne").value;
+
+  const versionTwo =
+    document.getElementById("compareVersionTwo").value;
+
+  const result =
+    document.getElementById("multiFileCompareResult");
+
+  if (!projectName) {
+    result.textContent = "Please select a project first.";
+    return;
+  }
+
+  if (versionOne === "" || versionTwo === "") {
+    result.textContent = "Please select both versions.";
+    return;
+  }
+
+  if (versionOne === versionTwo) {
+    result.textContent = "Please select two different versions.";
+    return;
+  }
+
+  const versions = getMultiFileVersions();
+  const projectVersions = versions[projectName] || [];
+
+  const first = projectVersions[Number(versionOne)];
+  const second = projectVersions[Number(versionTwo)];
+
+  if (!first || !second) {
+    result.textContent = "Selected versions not found.";
+    return;
+  }
+
+  const files = ["html", "css", "javascript"];
+
+  result.innerHTML = "";
+
+  files.forEach(function(file) {
+    const oldCode = first[file] || "";
+    const newCode = second[file] || "";
+
+    const section = document.createElement("div");
+    section.style.marginTop = "15px";
+
+    const heading = document.createElement("h4");
+    heading.textContent = file.toUpperCase();
+    heading.style.color = "#b69cff";
+
+    const oldLabel = document.createElement("p");
+    oldLabel.textContent = "Version " +
+      (Number(versionOne) + 1);
+
+    const oldArea = document.createElement("textarea");
+    oldArea.value = oldCode;
+    oldArea.readOnly = true;
+    oldArea.style.cssText =
+      "width:100%;min-height:120px;box-sizing:border-box;background:#131c30;color:white;padding:10px;border:1px solid #394762;";
+
+    const newLabel = document.createElement("p");
+    newLabel.textContent = "Version " +
+      (Number(versionTwo) + 1);
+
+    const newArea = document.createElement("textarea");
+    newArea.value = newCode;
+    newArea.readOnly = true;
+    newArea.style.cssText =
+      "width:100%;min-height:120px;box-sizing:border-box;background:#131c30;color:white;padding:10px;border:1px solid #394762;";
+
+    const status = document.createElement("p");
+    status.textContent =
+      oldCode === newCode
+        ? "✅ No changes"
+        : "🔄 Changes found";
+
+    section.appendChild(heading);
+    section.appendChild(oldLabel);
+    section.appendChild(oldArea);
+    section.appendChild(newLabel);
+    section.appendChild(newArea);
+    section.appendChild(status);
+
+    result.appendChild(section);
+  });
+}
   // RESTORE MULTI-FILE PROJECT VERSION
 
 function restoreMultiFileVersion() {
