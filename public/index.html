@@ -2904,18 +2904,27 @@ function applyMultiFileAIResult() {
   const selector = document.getElementById("multiFileSelect");
   const label = document.getElementById("multiFileLabel");
   const applyButton = document.getElementById("applyMultiFileAIButton");
+  const undoButton = document.getElementById("undoMultiFileAIButton");
 
   if (!pendingMultiFileAIResult) {
     status.textContent = "Please ask AI to generate project changes first.";
     return;
   }
 
-  // Apply all three updated files
+  // Backup current project before applying AI changes
+  multiFileData[currentMultiFile] = editor.value;
+
+  previousMultiFileAIState = {
+    html: multiFileData.html,
+    css: multiFileData.css,
+    javascript: multiFileData.javascript
+  };
+
+  // Apply AI-generated files
   multiFileData.html = pendingMultiFileAIResult.html;
   multiFileData.css = pendingMultiFileAIResult.css;
   multiFileData.javascript = pendingMultiFileAIResult.javascript;
 
-  // Show HTML file in the editor
   currentMultiFile = "html";
   selector.value = "html";
   label.textContent = "Editing: index.html";
@@ -2923,8 +2932,38 @@ function applyMultiFileAIResult() {
 
   pendingMultiFileAIResult = null;
   applyButton.style.display = "none";
+  undoButton.style.display = "block";
 
-  status.textContent = "✅ AI changes applied! You can now run and save your project.";
+  status.textContent = "✅ AI changes applied! Previous project backup is ready.";
+}
+
+// Undo AI Changes
+function undoMultiFileAIChanges() {
+  const status = document.getElementById("multiFileAIStatus");
+  const editor = document.getElementById("multiFileCode");
+  const selector = document.getElementById("multiFileSelect");
+  const label = document.getElementById("multiFileLabel");
+  const undoButton = document.getElementById("undoMultiFileAIButton");
+
+  if (!previousMultiFileAIState) {
+    status.textContent = "No previous project backup available.";
+    return;
+  }
+
+  // Restore previous project files
+  multiFileData.html = previousMultiFileAIState.html;
+  multiFileData.css = previousMultiFileAIState.css;
+  multiFileData.javascript = previousMultiFileAIState.javascript;
+
+  currentMultiFile = "html";
+  selector.value = "html";
+  label.textContent = "Editing: index.html";
+  editor.value = multiFileData.html;
+
+  previousMultiFileAIState = null;
+  undoButton.style.display = "none";
+
+  status.textContent = "↩️ Previous project successfully restored!";
 }
 
 // ---------------- END AI MULTI-FILE PROJECT JAVASCRIPT ----------------
