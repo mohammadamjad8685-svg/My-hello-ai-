@@ -2750,21 +2750,30 @@ function saveMultiFileProject() {
 
   multiFileData[currentMultiFile] = editor.value;
 
-  const projects = getMultiFileProjects();
-
-  projects[name] = {
+  const files = {
     html: multiFileData.html,
     css: multiFileData.css,
     javascript: multiFileData.javascript
   };
 
-  localStorage.setItem(MULTI_PROJECT_KEY, JSON.stringify(projects));
+  const projects = getMultiFileProjects();
+
+  // Save current project
+  projects[name] = files;
+
+  localStorage.setItem(
+    MULTI_PROJECT_KEY,
+    JSON.stringify(projects)
+  );
+
+  // Save a new version
+  saveMultiFileVersion(name, files);
 
   refreshMultiFileProjects();
 
   document.getElementById("savedMultiProjects").value = name;
 
-  status.textContent = "✅ Project saved successfully!";
+  status.textContent = "✅ Project and version saved successfully!";
 }
 
 function loadMultiFileProject() {
