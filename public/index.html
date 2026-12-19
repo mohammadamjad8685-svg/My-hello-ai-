@@ -772,6 +772,61 @@ footer {
   </button>
 
   <p id="multiFileStatus"></p>
+  <!-- AI MULTI-FILE PROJECT ASSISTANT -->
+
+<div id="multiFileAI" style="
+  margin-top:20px;
+  padding:15px;
+  background:#131c30;
+  border:1px solid #6040a0;
+  border-radius:12px;
+">
+
+  <h3 style="color:#b69cff;">
+    🤖 AI Multi-File Project Assistant
+  </h3>
+
+  <label>Choose AI Task</label>
+
+  <select id="multiFileAITask" style="width:100%;padding:12px;margin:8px 0;">
+    <option value="generate">✨ Generate Complete Project</option>
+    <option value="fix">🔧 Fix All Files</option>
+    <option value="improve">🎨 Improve Website</option>
+    <option value="add">🚀 Add New Feature</option>
+    <option value="explain">💡 Explain Complete Project</option>
+  </select>
+
+  <label>What should AI do?</label>
+
+  <textarea
+    id="multiFileAIRequest"
+    placeholder="Example: Create a modern calculator website..."
+    style="width:100%;min-height:100px;padding:12px;margin:8px 0;box-sizing:border-box;"
+  ></textarea>
+
+  <button
+    id="multiFileAIButton"
+    onclick="sendMultiFileAIRequest()"
+    style="width:100%;"
+  >
+    🤖 Ask AI Assistant
+  </button>
+
+  <p id="multiFileAIStatus"></p>
+
+  <div id="multiFileAIExplanation"></div>
+
+  <button
+    id="applyMultiFileAIButton"
+    onclick="applyMultiFileAIResult()"
+    style="width:100%;display:none;"
+  >
+    ✅ Apply AI Changes
+  </button>
+
+</div>
+
+<!-- END AI MULTI-FILE PROJECT ASSISTANT -->
 <!-- MULTI FILE PROJECT MANAGEMENT -->
 
 <div style="
