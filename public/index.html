@@ -2710,6 +2710,45 @@ function saveMultiFileVersion(name, files) {
     JSON.stringify(versions)
   );
 }
+  // LOAD MULTI-FILE VERSION HISTORY
+
+function loadMultiFileVersionHistory() {
+  const projectSelect = document.getElementById("savedMultiProjects");
+  const versionSelect = document.getElementById("multiFileVersionSelect");
+  const status = document.getElementById("multiFileVersionStatus");
+
+  const projectName = projectSelect.value;
+
+  versionSelect.innerHTML = '<option value="">Select Version</option>';
+
+  if (!projectName) {
+    status.textContent = "Please select a saved project first.";
+    return;
+  }
+
+  const versions = getMultiFileVersions();
+  const projectVersions = versions[projectName] || [];
+
+  if (projectVersions.length === 0) {
+    status.textContent = "No version history found for this project.";
+    return;
+  }
+
+  projectVersions.forEach(function(version, index) {
+    const option = document.createElement("option");
+
+    option.value = index;
+
+    const date = new Date(version.savedAt);
+    option.textContent =
+      "Version " + (index + 1) + " — " + date.toLocaleString();
+
+    versionSelect.appendChild(option);
+  });
+
+  status.textContent =
+    "✅ " + projectVersions.length + " version(s) found.";
+}
 function getMultiFileProjects() {
   try {
     return JSON.parse(
