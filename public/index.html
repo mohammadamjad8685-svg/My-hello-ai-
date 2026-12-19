@@ -2792,6 +2792,44 @@ function loadMultiFileVersionHistory() {
   status.textContent =
     "✅ " + projectVersions.length + " version(s) found.";
 }
+  // LOAD VERSIONS FOR COMPARISON
+
+function loadMultiFileCompareOptions() {
+  const projectName =
+    document.getElementById("savedMultiProjects").value;
+
+  const selectOne =
+    document.getElementById("compareVersionOne");
+
+  const selectTwo =
+    document.getElementById("compareVersionTwo");
+
+  const versions = getMultiFileVersions();
+  const projectVersions = versions[projectName] || [];
+
+  selectOne.innerHTML =
+    '<option value="">Select First Version</option>';
+
+  selectTwo.innerHTML =
+    '<option value="">Select Second Version</option>';
+
+  projectVersions.forEach(function(version, index) {
+    const date = new Date(version.savedAt).toLocaleString();
+
+    const optionOne = document.createElement("option");
+    optionOne.value = index;
+    optionOne.textContent =
+      "Version " + (index + 1) + " — " + date;
+
+    const optionTwo = document.createElement("option");
+    optionTwo.value = index;
+    optionTwo.textContent =
+      "Version " + (index + 1) + " — " + date;
+
+    selectOne.appendChild(optionOne);
+    selectTwo.appendChild(optionTwo);
+  });
+}
   // RESTORE MULTI-FILE PROJECT VERSION
 
 function restoreMultiFileVersion() {
