@@ -877,6 +877,48 @@ footer {
   <label style="display:block;margin-top:15px;">
     Saved Projects
   </label>
+  <!-- MULTI-FILE VERSION HISTORY -->
+
+<div id="multiFileVersionHistory" style="
+  margin-top:20px;
+  padding:15px;
+  background:#131c30;
+  border:1px solid #6040a0;
+  border-radius:12px;
+">
+
+  <h3 style="color:#b69cff;">
+    📜 Project Version History
+  </h3>
+
+  <label>Select Project Version</label>
+
+  <select
+    id="multiFileVersionSelect"
+    style="width:100%;padding:12px;margin:10px 0;"
+  >
+    <option value="">Select Version</option>
+  </select>
+
+  <button
+    onclick="loadMultiFileVersionHistory()"
+    style="width:100%;"
+  >
+    🔄 Refresh Versions
+  </button>
+
+  <button
+    onclick="restoreMultiFileVersion()"
+    style="width:100%;margin-top:8px;"
+  >
+    ↩️ Restore Previous Version
+  </button>
+
+  <p id="multiFileVersionStatus"></p>
+
+</div>
+
+<!-- END MULTI-FILE VERSION HISTORY -->
 <!-- MULTI FILE SEARCH AND RENAME -->
 
 <input
