@@ -2528,6 +2528,128 @@ function runMultiFileProject() {
 }
 
 // ---------------- END MULTI FILE EDITOR ----------------
+  // ---------------- MULTI FILE PROJECT STORAGE ----------------
+
+const MULTI_PROJECT_KEY = "my_hello_ai_multifile_projects";
+
+function getMultiFileProjects() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(MULTI_PROJECT_KEY)
+    ) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function refreshMultiFileProjects() {
+  const select = document.getElementById("savedMultiProjects");
+  if (!select) return;
+
+  const projects = getMultiFileProjects();
+
+  select.innerHTML = '<option value="">Select Project</option>';
+
+  Object.keys(projects).forEach(function(name) {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+  });
+}
+
+function saveMultiFileProject() {
+  const nameInput = document.getElementById("multiProjectName");
+  const editor = document.getElementById("multiFileCode");
+  const status = document.getElementById("multiFileStatus");
+
+  const name = nameInput.value.trim();
+
+  if (!name) {
+    status.textContent = "Please enter project name.";
+    return;
+  }
+
+  multiFileData[currentMultiFile] = editor.value;
+
+  const projects = getMultiFileProjects();
+
+  projects[name] = {
+    html: multiFileData.html,
+    css: multiFileData.css,
+    javascript: multiFileData.javascript
+  };
+
+  localStorage.setItem(MULTI_PROJECT_KEY, JSON.stringify(projects));
+
+  refreshMultiFileProjects();
+
+  document.getElementById("savedMultiProjects").value = name;
+
+  status.textContent = "✅ Project saved successfully!";
+}
+
+function loadMultiFileProject() {
+  const select = document.getElementById("savedMultiProjects");
+  const status = document.getElementById("multiFileStatus");
+  const name = select.value;
+
+  if (!name) {
+    status.textContent = "Please select a project.";
+    return;
+  }
+
+  const projects = getMultiFileProjects();
+  const project = projects[name];
+
+  if (!project) {
+    status.textContent = "Project not found.";
+    return;
+  }
+
+  multiFileData.html = project.html || "";
+  multiFileData.css = project.css || "";
+  multiFileData.javascript = project.javascript || "";
+
+  currentMultiFile = "html";
+
+  document.getElementById("multiFileSelect").value = "html";
+  document.getElementById("multiFileLabel").textContent = "Editing: index.html";
+  document.getElementById("multiFileCode").value = multiFileData.html;
+  document.getElementById("multiProjectName").value = name;
+
+  status.textContent = "✅ Project loaded successfully!";
+}
+
+function deleteMultiFileProject() {
+  const select = document.getElementById("savedMultiProjects");
+  const status = document.getElementById("multiFileStatus");
+  const name = select.value;
+
+  if (!name) {
+    status.textContent = "Please select a project.";
+    return;
+  }
+
+  const projects = getMultiFileProjects();
+
+  if (!projects[name]) {
+    status.textContent = "Project not found.";
+    return;
+  }
+
+  delete projects[name];
+
+  localStorage.setItem(MULTI_PROJECT_KEY, JSON.stringify(projects));
+
+  refreshMultiFileProjects();
+
+  document.getElementById("multiProjectName").value = "";
+
+  status.textContent = "🗑️ Project deleted successfully!";
+}
+
+// ---------------- END MULTI FILE PROJECT STORAGE ----------------
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
