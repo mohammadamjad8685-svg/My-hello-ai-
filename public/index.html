@@ -2670,7 +2670,46 @@ function runMultiFileProject() {
   // ---------------- MULTI FILE PROJECT STORAGE ----------------
 
 const MULTI_PROJECT_KEY = "my_hello_ai_multifile_projects";
+// MULTI-FILE VERSION HISTORY STORAGE
 
+const MULTI_VERSION_KEY = "my_hello_ai_multifile_versions";
+const MAX_MULTI_FILE_VERSIONS = 20;
+
+function getMultiFileVersions() {
+  try {
+    return JSON.parse(
+      localStorage.getItem(MULTI_VERSION_KEY) || "{}"
+    );
+  } catch (error) {
+    return {};
+  }
+}
+
+function saveMultiFileVersion(name, files) {
+  const versions = getMultiFileVersions();
+
+  if (!Array.isArray(versions[name])) {
+    versions[name] = [];
+  }
+
+  versions[name].push({
+    html: files.html,
+    css: files.css,
+    javascript: files.javascript,
+    savedAt: new Date().toISOString()
+  });
+
+  if (versions[name].length > MAX_MULTI_FILE_VERSIONS) {
+    versions[name] = versions[name].slice(
+      -MAX_MULTI_FILE_VERSIONS
+    );
+  }
+
+  localStorage.setItem(
+    MULTI_VERSION_KEY,
+    JSON.stringify(versions)
+  );
+}
 function getMultiFileProjects() {
   try {
     return JSON.parse(
