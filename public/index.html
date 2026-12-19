@@ -2689,6 +2689,89 @@ function deleteMultiFileProject() {
 }
 
 // ---------------- END MULTI FILE PROJECT STORAGE ----------------
+  // ---------------- MULTI FILE SEARCH AND RENAME ----------------
+
+function searchMultiFileProjects() {
+  const searchInput = document.getElementById("searchMultiProjects");
+  const select = document.getElementById("savedMultiProjects");
+
+  if (!searchInput || !select) return;
+
+  const searchTerm = searchInput.value.trim().toLowerCase();
+  const projects = getMultiFileProjects();
+  const currentSelection = select.value;
+
+  select.innerHTML = '<option value="">Select Project</option>';
+
+  Object.keys(projects).forEach(function(name) {
+    if (name.toLowerCase().includes(searchTerm)) {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
+    }
+  });
+
+  if (currentSelection && projects[currentSelection] &&
+      currentSelection.toLowerCase().includes(searchTerm)) {
+    select.value = currentSelection;
+  }
+}
+
+function renameMultiFileProject() {
+  const select = document.getElementById("savedMultiProjects");
+  const newNameInput = document.getElementById("renameMultiProject");
+  const status = document.getElementById("multiFileStatus");
+
+  const oldName = select.value;
+  const newName = newNameInput.value.trim();
+
+  if (!oldName) {
+    status.textContent = "Please select a project.";
+    return;
+  }
+
+  if (!newName) {
+    status.textContent = "Please enter a new project name.";
+    return;
+  }
+
+  const projects = getMultiFileProjects();
+
+  if (!projects[oldName]) {
+    status.textContent = "Project not found.";
+    return;
+  }
+
+  if (oldName === newName) {
+    status.textContent = "This is already the project name.";
+    return;
+  }
+
+  if (projects[newName]) {
+    status.textContent = "A project with this name already exists.";
+    return;
+  }
+
+  projects[newName] = projects[oldName];
+  delete projects[oldName];
+
+  localStorage.setItem(
+    MULTI_PROJECT_KEY,
+    JSON.stringify(projects)
+  );
+
+  refreshMultiFileProjects();
+
+  select.value = newName;
+  document.getElementById("multiProjectName").value = newName;
+
+  newNameInput.value = "";
+
+  status.textContent = "✅ Project renamed successfully!";
+}
+
+// ---------------- END MULTI FILE SEARCH AND RENAME ----------------
 // ---------------- AI CODING ASSISTANT ----------------
 
 async function sendCodingRequest() {
