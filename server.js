@@ -2001,7 +2001,233 @@ Reply as MY HELLO AI CODING ASSISTANT.
     });
   }
 });
+// ---------------- AI MULTI-FILE PROJECT ASSISTANT ----------------
 
+app.post("/multi-file-coding", async (req, res) => {
+  try {
+    if (!GEMINI_API_KEY) {
+      return res.status(500).json({
+        error: "Gemini API key missing."
+      });
+    }
+
+    const userId = req.body.userId;
+    const task = req.body.task;
+
+    const request = typeof req.body.request === "string"
+      ? req.body.request.trim()
+      : "";
+
+    const files = req.body.files || {};
+
+    const html = typeof files.html === "string" ? files.html : "";
+    const css = typeof files.css === "string" ? files.css : "";
+    const javascript = typeof files.javascript === "string"
+      ? files.javascript
+      : "";
+
+    if (!checkUserId(userId)) {
+      return res.status(400).json({
+        error: "Invalid user ID."
+      });
+    }
+
+    const allowedTasks = [
+      "generate",
+      "fix",
+      "improve",
+      "add",
+      "explain"
+    ];
+
+    if (!allowedTasks.includes(task)) {
+      return res.status(400).json({
+        error: "Invalid project task."
+      });
+    }
+
+    if (
+      !request ||
+      request.length > 5000 ||
+      html.length > 20000 ||
+      css.length > 20000 ||
+      javascript.length > 20000
+    ) {
+      return res.status(400).json({
+        error: "Request or project files are too long."
+      });
+    }
+
+    if (
+      ["fix", "improve", "add", "explain"].includes(task) &&
+      !html.trim() &&
+      !css.trim() &&
+      !javascript.trim()
+    ) {
+      return res.status(400).json({
+        error: "Please provide project code first."
+      });
+    }
+
+    const taskInstructions = {
+      generate: "Generate a complete working website using all three files.",
+      fix: "Find and fix errors across all supplied files. Preserve existing functionality.",
+      improve: "Improve the complete website design and code while preserving existing functionality.",
+      add: "Add the requested feature and update all files that need changes.",
+      explain: "Explain how the complete project works. Return the original files unchanged."
+    };
+
+    const prompt = `
+You are MY HELLO AI MULTI-FILE PROJECT ASSISTANT.
+
+CREATOR:
+Amjad created MY HELLO AI.
+Gemini powers this application.
+
+TASK:
+${taskInstructions[task]}
+
+USER REQUEST:
+${request}
+
+CURRENT PROJECT FILES:
+
+index.html:
+${html || "(empty file)"}
+
+style.css:
+${css || "(empty file)"}
+
+script.js:
+${javascript || "(empty file)"}
+
+INSTRUCTIONS:
+- Work with all three files as one connected project.
+- Keep HTML, CSS and JavaScript compatible with each other.
+- Generate complete file contents, not partial snippets.
+- Preserve existing working features unless the user requests their removal.
+- For an explanation task, leave all files unchanged.
+- Do not claim that code was executed or tested.
+- Never execute supplied code.
+- Do not expose API keys, passwords or private credentials.
+- Explain changes in simple Hindi, Hinglish or English according to the user's language.
+- Return ONLY one valid JSON object.
+- Do not use Markdown code fences around the JSON.
+- JSON must have exactly these four keys:
+  "explanation", "html", "css", "javascript"
+- All four values must be strings.
+- Put the complete updated contents of each file in its matching field.
+- Do not omit unchanged files.
+
+Reply as MY HELLO AI MULTI-FILE PROJECT ASSISTANT.
+`;
+
+    const response = await fetchWithTimeout(GEMINI_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": GEMINI_API_KEY
+      },
+      body: JSON.stringify({
+        model: GEMINI_MODEL,
+        input: prompt
+      })
+    }, 60000);
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Multi-File Gemini error:", {
+        status: response.status,
+        data
+      });
+
+      return res.status(
+        response.status === 429 ? 429 : 502
+      ).json({
+        error: response.status === 429
+          ? "Gemini API busy hai. Thodi der baad try karo."
+          : "AI Project Assistant response nahi de pa raha."
+      });
+    }
+
+    let reply = extractReply(data);
+
+    if (!reply) {
+      return res.status(502).json({
+        error: "AI project response empty hai."
+      });
+    }
+
+    reply = reply.trim();
+
+    // Remove optional Markdown JSON fences
+    reply = reply
+      .replace(/^```json\s*/i, "")
+      .replace(/^```\s*/, "")
+      .replace(/\s*```$/, "")
+      .trim();
+
+    let result;
+
+    try {
+      const start = reply.indexOf("{");
+      const end = reply.lastIndexOf("}");
+
+      if (start === -1 || end === -1 || end <= start) {
+        throw new Error("JSON not found.");
+      }
+
+      result = JSON.parse(reply.slice(start, end + 1));
+
+    } catch (parseError) {
+      console.error(
+        "Multi-File JSON parse error:",
+        parseError.message
+      );
+
+      return res.status(502).json({
+        error: "AI ne valid project files return nahi kiye. Dobara try karo."
+      });
+    }
+
+    if (
+      !result ||
+      typeof result.explanation !== "string" ||
+      typeof result.html !== "string" ||
+      typeof result.css !== "string" ||
+      typeof result.javascript !== "string"
+    ) {
+      return res.status(502).json({
+        error: "AI project response format invalid hai."
+      });
+    }
+
+    return res.json({
+      success: true,
+      explanation: result.explanation,
+      files: {
+        html: result.html,
+        css: result.css,
+        javascript: result.javascript
+      }
+    });
+
+  } catch (error) {
+    console.error(
+      "Multi-File Assistant error:",
+      error.message
+    );
+
+    return res.status(
+      error.name === "AbortError" ? 504 : 500
+    ).json({
+      error: "AI Multi-File Assistant connection failed."
+    });
+  }
+});
+
+// ---------------- END AI MULTI-FILE PROJECT ASSISTANT ----------------
 
 // ---------------- CODING HISTORY ----------------
 
