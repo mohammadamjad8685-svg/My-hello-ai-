@@ -2738,7 +2738,10 @@ function runMultiFileProject() {
 
   if (!editor || !status || !preview) return;
 
-  multiFileData[currentMultiFile] = editor.value;
+  multiFileData[currentMultiFile] =
+  multiFileCodeEditor
+    ? multiFileCodeEditor.getValue()
+    : editor.value;
 
   const html = multiFileData.html;
   const css = multiFileData.css;
