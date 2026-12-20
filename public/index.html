@@ -3350,7 +3350,13 @@ function applyMultiFileAIResult() {
   currentMultiFile = "html";
   selector.value = "html";
   label.textContent = "Editing: index.html";
+  if (multiFileCodeEditor) {
+  multiFileCodeEditor.setValue(multiFileData.html);
+  multiFileCodeEditor.setOption("mode", "xml");
+  multiFileCodeEditor.refresh();
+} else {
   editor.value = multiFileData.html;
+  }
 
   pendingMultiFileAIResult = null;
   applyButton.style.display = "none";
