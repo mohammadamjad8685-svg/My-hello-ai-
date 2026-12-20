@@ -3402,9 +3402,16 @@ function undoMultiFileAIChanges() {
   multiFileData.javascript = previousMultiFileAIState.javascript;
 
   currentMultiFile = "html";
-  selector.value = "html";
-  label.textContent = "Editing: index.html";
+selector.value = "html";
+label.textContent = "Editing: index.html";
+
+if (multiFileCodeEditor) {
+  multiFileCodeEditor.setOption("mode", "xml");
+  multiFileCodeEditor.setValue(multiFileData.html);
+  multiFileCodeEditor.refresh();
+} else {
   editor.value = multiFileData.html;
+}
 
   previousMultiFileAIState = null;
   undoButton.style.display = "none";
