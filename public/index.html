@@ -2664,7 +2664,7 @@ function initializeMultiFileCodeEditor() {
   if (multiFileCodeEditor) return;
 
   multiFileCodeEditor = CodeMirror.fromTextArea(textarea, {
-  mode: "xml",
+  mode: "javascript",
   theme: "dracula",
   lineNumbers: true,
   indentUnit: 2,
@@ -2673,10 +2673,7 @@ function initializeMultiFileCodeEditor() {
   lineWrapping: true,
   autoCloseTags: true,
   matchBrackets: true,
-  autoCloseBrackets: {
-    pairs: "()[]{}''\"\"``",
-    explode: "()[]{}"
-  }
+  autoCloseBrackets: true
 });
 
   multiFileCodeEditor.setSize("100%", 350);
