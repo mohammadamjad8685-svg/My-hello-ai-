@@ -2664,17 +2664,20 @@ function initializeMultiFileCodeEditor() {
   if (multiFileCodeEditor) return;
 
   multiFileCodeEditor = CodeMirror.fromTextArea(textarea, {
-    mode: "xml",
-    theme: "dracula",
-    lineNumbers: true,
-    indentUnit: 2,
-    tabSize: 2,
-    indentWithTabs: false,
-    lineWrapping: true,
-    autoCloseTags: true,
-    matchBrackets: true,
-autoCloseBrackets: true
-  });
+  mode: "xml",
+  theme: "dracula",
+  lineNumbers: true,
+  indentUnit: 2,
+  tabSize: 2,
+  indentWithTabs: false,
+  lineWrapping: true,
+  autoCloseTags: true,
+  matchBrackets: true,
+  autoCloseBrackets: {
+    pairs: "()[]{}''\"\"``",
+    explode: "()[]{}"
+  }
+});
 
   multiFileCodeEditor.setSize("100%", 350);
 }
