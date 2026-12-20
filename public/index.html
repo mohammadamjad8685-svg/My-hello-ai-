@@ -2688,7 +2688,11 @@ let currentMultiFile = "html";
 // INITIALIZE CODEMIRROR EDITOR
 
 window.addEventListener("load", function() {
-  initializeMultiFileCodeEditor();
+  if (typeof CodeMirror !== "undefined") {
+    initializeMultiFileCodeEditor();
+  } else {
+    console.error("CodeMirror failed to load.");
+  }
 });
 function switchMultiFile() {
   const selector = document.getElementById("multiFileSelect");
