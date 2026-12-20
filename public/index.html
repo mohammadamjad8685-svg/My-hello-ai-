@@ -2395,10 +2395,19 @@ function refreshPlaygroundProjects() {
 }
 
 function savePlaygroundProject() {
-  const name = document.getElementById("playgroundProjectName").value.trim();
-  const language = document.getElementById("playgroundLanguage").value;
-  const code = document.getElementById("playgroundCode").value;
-  const status = document.getElementById("playgroundStatus");
+  const name = document
+    .getElementById("playgroundProjectName")
+    .value.trim();
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  const status =
+    document.getElementById("playgroundStatus");
 
   if (!name || !code.trim()) {
     status.textContent = "Project name aur code dono likho.";
@@ -2408,7 +2417,10 @@ function savePlaygroundProject() {
   try {
     const projects = getPlaygroundProjects();
 
-    projects[name] = { language, code };
+    projects[name] = {
+      language: language,
+      code: code
+    };
 
     localStorage.setItem(
       "my_hello_ai_playground_projects",
@@ -2416,11 +2428,15 @@ function savePlaygroundProject() {
     );
 
     refreshPlaygroundProjects();
-    document.getElementById("savedPlaygroundProjects").value = name;
+
+    document.getElementById("savedPlaygroundProjects").value =
+      name;
 
     status.textContent = "✅ Project successfully saved!";
+
   } catch (error) {
-    status.textContent = "❌ Save failed: " + error.message;
+    status.textContent =
+      "❌ Save failed: " + error.message;
   }
 }
 
