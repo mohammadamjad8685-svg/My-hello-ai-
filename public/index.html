@@ -2649,7 +2649,34 @@ async function importPlaygroundBackup() {
 // END SEARCH AND RENAME
 // END PLAYGROUND PROJECTS 
   // ---------------- MULTI FILE EDITOR ----------------
+// CODEMIRROR EDITOR VARIABLES
 
+let multiFileCodeEditor = null;
+
+function initializeMultiFileCodeEditor() {
+  const textarea = document.getElementById("multiFileCode");
+
+  if (!textarea || typeof CodeMirror === "undefined") {
+    console.error("CodeMirror library not loaded.");
+    return;
+  }
+
+  if (multiFileCodeEditor) return;
+
+  multiFileCodeEditor = CodeMirror.fromTextArea(textarea, {
+    mode: "xml",
+    theme: "dracula",
+    lineNumbers: true,
+    indentUnit: 2,
+    tabSize: 2,
+    indentWithTabs: false,
+    lineWrapping: true,
+    autoCloseTags: true,
+    matchBrackets: true
+  });
+
+  multiFileCodeEditor.setSize("100%", 350);
+}
 const multiFileData = {
   html: "",
   css: "",
