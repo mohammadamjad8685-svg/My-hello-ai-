@@ -2684,7 +2684,11 @@ const multiFileData = {
 };
 
 let currentMultiFile = "html";
+// INITIALIZE CODEMIRROR EDITOR
 
+window.addEventListener("load", function() {
+  initializeMultiFileCodeEditor();
+});
 function switchMultiFile() {
   const selector = document.getElementById("multiFileSelect");
   const label = document.getElementById("multiFileLabel");
