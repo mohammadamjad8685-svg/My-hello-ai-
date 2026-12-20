@@ -2686,14 +2686,16 @@ const multiFileData = {
 let currentMultiFile = "html";
 
 function switchMultiFile() {
-  const editor = document.getElementById("multiFileCode");
   const selector = document.getElementById("multiFileSelect");
   const label = document.getElementById("multiFileLabel");
 
-  if (!editor || !selector || !label) return;
+  if (!selector || !label) return;
 
   // Save current file before switching
-  multiFileData[currentMultiFile] = editor.value;
+  if (multiFileCodeEditor) {
+    multiFileData[currentMultiFile] =
+      multiFileCodeEditor.getValue();
+  }
 
   currentMultiFile = selector.value;
 
@@ -2703,8 +2705,26 @@ function switchMultiFile() {
     javascript: "script.js"
   };
 
+  const fileModes = {
+    html: "xml",
+    css: "css",
+    javascript: "javascript"
+  };
+
   label.textContent = "Editing: " + fileNames[currentMultiFile];
-  editor.value = multiFileData[currentMultiFile];
+
+  if (multiFileCodeEditor) {
+    multiFileCodeEditor.setOption(
+      "mode",
+      fileModes[currentMultiFile]
+    );
+
+    multiFileCodeEditor.setValue(
+      multiFileData[currentMultiFile] || ""
+    );
+
+    multiFileCodeEditor.refresh();
+  }
 }
 
 function runMultiFileProject() {
