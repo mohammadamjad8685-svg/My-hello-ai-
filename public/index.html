@@ -2660,6 +2660,51 @@ async function importPlaygroundBackup() {
 
 let multiFileCodeEditor = null;
 let playgroundCodeEditor = null;
+function initializePlaygroundCodeEditor() {
+  const textarea = document.getElementById("playgroundCode");
+  const languageSelect = document.getElementById("playgroundLanguage");
+
+  if (!textarea || typeof CodeMirror === "undefined") {
+    console.error("Playground CodeMirror library not loaded.");
+    return;
+  }
+
+  if (playgroundCodeEditor) return;
+
+  playgroundCodeEditor = CodeMirror.fromTextArea(textarea, {
+    mode: "xml",
+    theme: "dracula",
+    lineNumbers: true,
+    indentUnit: 2,
+    tabSize: 2,
+    indentWithTabs: false,
+    lineWrapping: true,
+    matchBrackets: true,
+    autoCloseBrackets: true,
+    autoCloseTags: true
+  });
+
+  playgroundCodeEditor.setSize("100%", 350);
+
+  function updatePlaygroundMode() {
+    const language = languageSelect.value;
+
+    let mode = "javascript";
+
+    if (language === "html") {
+      mode = "xml";
+    } else if (language === "css") {
+      mode = "css";
+    }
+
+    playgroundCodeEditor.setOption("mode", mode);
+    playgroundCodeEditor.refresh();
+  }
+
+  languageSelect.addEventListener("change", updatePlaygroundMode);
+
+  updatePlaygroundMode();
+}  
 function initializeMultiFileCodeEditor() {
   const textarea = document.getElementById("multiFileCode");
 
