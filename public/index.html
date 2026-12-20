@@ -3139,8 +3139,17 @@ function loadMultiFileProject() {
   currentMultiFile = "html";
 
   document.getElementById("multiFileSelect").value = "html";
-  document.getElementById("multiFileLabel").textContent = "Editing: index.html";
-  document.getElementById("multiFileCode").value = multiFileData.html;
+document.getElementById("multiFileLabel").textContent =
+  "Editing: index.html";
+
+if (multiFileCodeEditor) {
+  multiFileCodeEditor.setOption("mode", "xml");
+  multiFileCodeEditor.setValue(multiFileData.html);
+  multiFileCodeEditor.refresh();
+} else {
+  document.getElementById("multiFileCode").value =
+    multiFileData.html;
+}
   document.getElementById("multiProjectName").value = name;
 
   status.textContent = "✅ Project loaded successfully!";
