@@ -4401,6 +4401,13 @@ function filterCodingHistory() {
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.js"></script>
   <script>
+   <script>
+console.log(
+  "Close Brackets Addon:",
+  typeof CodeMirror !== "undefined" &&
+  typeof CodeMirror.commands.closeBrackets === "function"
+);
+</script> 
   initialize();
   </script>
 </body>
