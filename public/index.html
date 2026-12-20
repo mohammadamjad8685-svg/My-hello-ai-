@@ -2239,8 +2239,13 @@ function addCodeBlock(codeText, codeLanguage, output, status, language) {
 // ---------------- AI CODE PLAYGROUND ----------------
 
 function runPlaygroundCode() {
-  const language = document.getElementById("playgroundLanguage").value;
-  const code = document.getElementById("playgroundCode").value;
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
   const preview = document.getElementById("playgroundPreview");
   const status = document.getElementById("playgroundStatus");
 
@@ -2251,6 +2256,7 @@ function runPlaygroundCode() {
 
   if (language === "html") {
     preview.srcdoc = code;
+
   } else if (language === "css") {
     preview.srcdoc = `
       <!DOCTYPE html>
@@ -2265,6 +2271,7 @@ function runPlaygroundCode() {
       </body>
       </html>
     `;
+
   } else if (language === "javascript") {
     preview.srcdoc = `
       <!DOCTYPE html>
