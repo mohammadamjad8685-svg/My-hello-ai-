@@ -2321,12 +2321,17 @@ function copyPlaygroundCode() {
 }
 
 function downloadPlaygroundCode() {
-  const code = document.getElementById("playgroundCode").value;
-  const language = document.getElementById("playgroundLanguage").value;
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const status = document.getElementById("playgroundStatus");
 
   if (!code.trim()) {
-    document.getElementById("playgroundStatus").textContent =
-      "Pehle code likho.";
+    status.textContent = "Pehle code likho.";
     return;
   }
 
@@ -2352,13 +2357,18 @@ function downloadPlaygroundCode() {
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-  document.getElementById("playgroundStatus").textContent =
-    "✅ Code downloaded!";
+  status.textContent = "✅ Code downloaded!";
 }
 
 function clearPlaygroundCode() {
-  document.getElementById("playgroundCode").value = "";
+  if (playgroundCodeEditor) {
+    playgroundCodeEditor.setValue("");
+  } else {
+    document.getElementById("playgroundCode").value = "";
+  }
+
   document.getElementById("playgroundPreview").srcdoc = "";
+
   document.getElementById("playgroundStatus").textContent =
     "🧹 Playground cleared!";
 }
