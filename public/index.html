@@ -3269,7 +3269,10 @@ async function sendMultiFileAIRequest() {
   }
 
   // Save current editor content before sending
-  multiFileData[currentMultiFile] = editor.value;
+  multiFileData[currentMultiFile] =
+  multiFileCodeEditor
+    ? multiFileCodeEditor.getValue()
+    : editor.value;
 
   pendingMultiFileAIResult = null;
   applyButton.style.display = "none";
