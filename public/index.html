@@ -2296,7 +2296,10 @@ function runPlaygroundCode() {
 }
 
 function copyPlaygroundCode() {
-  const code = document.getElementById("playgroundCode").value;
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
   const status = document.getElementById("playgroundStatus");
 
   if (!code.trim()) {
