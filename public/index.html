@@ -2441,7 +2441,9 @@ function savePlaygroundProject() {
 }
 
 function loadPlaygroundProject() {
-  const name = document.getElementById("savedPlaygroundProjects").value;
+  const name =
+    document.getElementById("savedPlaygroundProjects").value;
+
   const projects = getPlaygroundProjects();
   const status = document.getElementById("playgroundStatus");
 
@@ -2450,15 +2452,34 @@ function loadPlaygroundProject() {
     return;
   }
 
+  const project = projects[name];
+
   document.getElementById("playgroundProjectName").value = name;
-  document.getElementById("playgroundLanguage").value = projects[name].language;
-  document.getElementById("playgroundCode").value = projects[name].code;
+
+  document.getElementById("playgroundLanguage").value =
+    project.language;
+
+  if (playgroundCodeEditor) {
+    playgroundCodeEditor.setValue(project.code);
+    playgroundCodeEditor.setOption(
+      "mode",
+      project.language === "html"
+        ? "xml"
+        : project.language
+    );
+    playgroundCodeEditor.refresh();
+  } else {
+    document.getElementById("playgroundCode").value =
+      project.code;
+  }
 
   status.textContent = "✅ Project loaded successfully!";
 }
 
 function deletePlaygroundProject() {
-  const name = document.getElementById("savedPlaygroundProjects").value;
+  const name =
+    document.getElementById("savedPlaygroundProjects").value;
+
   const status = document.getElementById("playgroundStatus");
 
   if (!name) {
