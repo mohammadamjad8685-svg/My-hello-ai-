@@ -2742,6 +2742,7 @@ let currentMultiFile = "html";
 window.addEventListener("load", function() {
   if (typeof CodeMirror !== "undefined") {
     initializeMultiFileCodeEditor();
+    initializePlaygroundCodeEditor();
   } else {
     console.error("CodeMirror failed to load.");
   }
