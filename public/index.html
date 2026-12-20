@@ -3030,8 +3030,14 @@ function restoreMultiFileVersion() {
   document.getElementById("multiFileLabel").textContent =
     "Editing: index.html";
 
+  if (multiFileCodeEditor) {
+  multiFileCodeEditor.setValue(multiFileData.html);
+  multiFileCodeEditor.setOption("mode", "xml");
+  multiFileCodeEditor.refresh();
+} else {
   document.getElementById("multiFileCode").value =
     multiFileData.html;
+  }
 
   status.textContent =
     "✅ Version restored! Save Project to update the saved project.";
