@@ -3074,7 +3074,10 @@ function saveMultiFileProject() {
     return;
   }
 
-  multiFileData[currentMultiFile] = editor.value;
+  multiFileData[currentMultiFile] =
+  multiFileCodeEditor
+    ? multiFileCodeEditor.getValue()
+    : editor.value;
 
   const files = {
     html: multiFileData.html,
