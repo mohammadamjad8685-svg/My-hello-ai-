@@ -3305,6 +3305,60 @@ async function analyzePlaygroundComplexity() {
       "❌ " + error.message;
   }
 }
+
+async function generatePlaygroundTestCases() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent =
+    "🧪 MY HELLO AI test cases generate kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Analyze the supplied code and generate useful test cases. Include: 1. What the code is expected to do, 2. Normal test cases, 3. Edge cases, 4. Empty and invalid input cases where relevant, 5. Boundary conditions, 6. Expected output for each test case where determinable, 7. Potential failure scenarios. Present test cases in a clear table with input, expected output and purpose. Do not invent behavior that the code does not define. Clearly mention assumptions and cases that cannot be determined. Do not execute or modify the original code. Explain in simple Hindi/Hinglish.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Test case response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent =
+      "✅ Test cases generated successfully!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
