@@ -2958,6 +2958,102 @@ async function reviewPlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }
+
+async function translatePlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const sourceLanguage =
+    document.getElementById("playgroundLanguage").value;
+
+  const targetLanguage =
+    document.getElementById("playgroundTargetLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  if (sourceLanguage === targetLanguage) {
+    status.textContent = "Source aur target language alag select karo.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🌐 MY HELLO AI code translate kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "generate",
+        language: targetLanguage,
+        request:
+          "Translate the following complete " + sourceLanguage +
+          " code into " + targetLanguage +
+          ". Preserve its original functionality and expected behavior. " +
+          "Return the complete translated code inside exactly one fenced code block. " +
+          "Use the correct language identifier. Explain important translation changes outside the code block.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Translation response nahi mila.");
+    }
+
+    const match = data.reply.match(
+      /```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]*?)```/
+    );
+
+    if (!match) {
+      explanation.textContent = data.reply;
+      explanation.style.display = "block";
+      status.textContent = "⚠️ Translated code block nahi mila.";
+      return;
+    }
+
+    const translatedCode = match[1].trim();
+
+    // Update target language
+    document.getElementById("playgroundLanguage").value =
+      targetLanguage;
+
+    if (playgroundCodeEditor) {
+      playgroundCodeEditor.setOption(
+        "mode",
+        targetLanguage === "html" ? "xml" : targetLanguage
+      );
+
+      playgroundCodeEditor.setValue(translatedCode);
+      playgroundCodeEditor.refresh();
+    } else {
+      document.getElementById("playgroundCode").value =
+        translatedCode;
+    }
+
+    explanation.textContent =
+      "✅ Code successfully translated from " +
+      sourceLanguage + " to " + targetLanguage + "!\n\n" +
+      data.reply.replace(match[0], "").trim();
+
+    explanation.style.display = "block";
+    status.textContent = "🎉 AI Code Translation successful!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
