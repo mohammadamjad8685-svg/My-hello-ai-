@@ -3061,6 +3061,60 @@ async function translatePlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }
+
+async function generatePlaygroundDocumentation() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent =
+    "📚 MY HELLO AI documentation generate kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Create clear and useful documentation for this code in simple Hindi/Hinglish. Include: 1. Code overview, 2. Important functions and their purpose, 3. Parameters and return values where applicable, 4. Important variables, 5. How to use or run the code, 6. Example usage if possible, 7. Notes and limitations. Use clear headings and bullet points. Do not invent features. Do not modify or rewrite the original code.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Documentation response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent =
+      "✅ Code documentation ready!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
