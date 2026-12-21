@@ -3383,6 +3383,152 @@ async function generatePlaygroundTestCases() {
       "❌ " + error.message;
   }
 }
+
+async function runPlaygroundTests() {
+  const status = document.getElementById("playgroundStatus");
+  const results = document.getElementById("playgroundTestResults");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  if (language !== "javascript") {
+    status.textContent =
+      "Abhi sirf JavaScript supported hai.";
+    return;
+  }
+
+  results.style.display = "block";
+  results.textContent = "▶️ JavaScript code execute ho raha hai...";
+  status.textContent = "🧪 Testing in progress...";
+
+  const iframe = document.createElement("iframe");
+  iframe.setAttribute("sandbox", "allow-scripts");
+  iframe.style.display = "none";
+
+  const safeCode = JSON.stringify(code)
+    .replace(/<\/script/gi, "<\\/script");
+
+  iframe.srcdoc = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta
+        http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none'; img-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+      >
+    </head>
+    <body>
+      <script>
+        (async function() {
+          const output = [];
+
+          const safeConsole = {
+            log: (...args) => output.push(
+              args.map(String).join(" ")
+            ),
+            warn: (...args) => output.push(
+              "WARNING: " + args.map(String).join(" ")
+            ),
+            error: (...args) => output.push(
+              "ERROR: " + args.map(String).join(" ")
+            )
+          };
+
+          try {
+            const userCode = ${safeCode};
+
+            const execute = new Function(
+              "console",
+              "return (async function() {" +
+                userCode +
+              "\\n})()"
+            );
+
+            await execute(safeConsole);
+
+            parent.postMessage({
+              type: "MY_HELLO_TEST_RESULT",
+              success: true,
+              output: output
+            }, "*");
+
+          } catch (error) {
+            parent.postMessage({
+              type: "MY_HELLO_TEST_RESULT",
+              success: false,
+              output: output,
+              error: String(error)
+            }, "*");
+          }
+        })();
+      <\/script>
+    </body>
+    </html>
+  `;
+
+  let finished = false;
+
+  function finish(message, success) {
+    if (finished) return;
+    finished = true;
+
+    clearTimeout(timeout);
+    window.removeEventListener("message", handleMessage);
+    iframe.remove();
+
+    results.textContent = message;
+    status.textContent = success
+      ? "✅ Code execution complete!"
+      : "⚠️ Code execution finished with an issue.";
+  }
+
+  function handleMessage(event) {
+    if (event.source !== iframe.contentWindow) return;
+
+    const data = event.data;
+
+    if (!data || data.type !== "MY_HELLO_TEST_RESULT") {
+      return;
+    }
+
+    let report = "🧪 JAVASCRIPT TEST RUNNER\n\n";
+
+    if (data.output && data.output.length) {
+      report += "CONSOLE OUTPUT:\n";
+      report += data.output.join("\n") + "\n\n";
+    } else {
+      report += "No console output.\n\n";
+    }
+
+    if (data.success) {
+      report += "✅ Execution completed without a reported error.";
+    } else {
+      report += "❌ Runtime error:\n" + data.error;
+    }
+
+    finish(report, data.success);
+  }
+
+  window.addEventListener("message", handleMessage);
+
+  const timeout = setTimeout(() => {
+    finish(
+      "⏱️ Execution timed out after 5 seconds. Check for an infinite loop or slow operation.",
+      false
+    );
+  }, 5000);
+
+  document.body.appendChild(iframe);
+}
   
 function runPlaygroundCode() {
   const language =
