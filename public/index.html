@@ -2595,6 +2595,56 @@ async function explainPlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }  
+  
+async function detectPlaygroundErrors() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🔍 MY HELLO AI code mein errors check kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "fix",
+        language,
+        request: "Analyze this code for errors and bugs. First identify each error, explain why it happens, mention its location if possible, and suggest the correct solution. If no errors are found, clearly say so. Do not silently rewrite the code.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Error detection response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent = "✅ Code error analysis complete!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
+  
 function runPlaygroundCode() {
   const language =
     document.getElementById("playgroundLanguage").value;
