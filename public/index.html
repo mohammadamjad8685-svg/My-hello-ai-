@@ -3610,6 +3610,89 @@ function runPlaygroundCode() {
   status.textContent = "✅ Code preview updated!";
 }
 
+async function analyzePlaygroundCoverage() {
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const results =
+    document.getElementById("playgroundCoverageResults");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  if (language !== "javascript") {
+    status.textContent =
+      "Abhi JavaScript coverage analysis supported hai.";
+    return;
+  }
+
+  results.style.display = "block";
+  results.textContent =
+    "📊 AI Code Coverage Analyzer is analysing...";
+
+  status.textContent = "Coverage analysis in progress...";
+
+  try {
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        task: "explain",
+        language: "javascript",
+        code: code,
+        request: `
+Analyse this JavaScript code for test coverage planning.
+
+Identify:
+1. Total functions.
+2. Functions that have visible test calls in the supplied code.
+3. Functions with no visible test calls.
+4. Conditional branches and loops that should be tested.
+5. Missing test cases.
+6. Suggestions to improve test coverage.
+
+Important:
+- Do not claim that code was actually executed.
+- Do not invent measured coverage percentages.
+- Clearly label coverage estimates as estimates.
+- Explain that static analysis cannot confirm runtime coverage.
+- Give the report in simple English with clear headings.
+`
+      })
+    });
+
+    const report =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No analysis report received.";
+
+    results.textContent =
+      "📊 AI CODE COVERAGE ANALYSIS\n\n" + report;
+
+    status.textContent =
+      "✅ Coverage analysis complete!";
+
+  } catch (error) {
+    console.error("Coverage analysis error:", error);
+
+    results.textContent =
+      "❌ Coverage analysis failed.\n\n" +
+      (error.message || "Please try again.");
+
+    status.textContent =
+      "⚠️ Coverage analysis failed.";
+  }
+}
+  
 function copyPlaygroundCode() {
   const code = playgroundCodeEditor
     ? playgroundCodeEditor.getValue()
