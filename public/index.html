@@ -2273,6 +2273,175 @@ function addCodeBlock(codeText, codeLanguage, output, status, language) {
 
 // ---------------- AI CODE PLAYGROUND ----------------
 
+function loadPlaygroundTemplate() {
+  const template =
+    document.getElementById("playgroundTemplate").value;
+
+  const languageSelect =
+    document.getElementById("playgroundLanguage");
+
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const templates = {
+    "html-basic": {
+      language: "html",
+      code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>My First Website</title>
+</head>
+<body>
+  <h1>Welcome to My Website!</h1>
+  <p>This is my first HTML page.</p>
+  <button onclick="alert('Hello!')">Click Me</button>
+</body>
+</html>`
+    },
+
+    "html-portfolio": {
+      language: "html",
+      code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>My Portfolio</title>
+</head>
+<body>
+  <h1>My Portfolio</h1>
+  <h2>Hello, I am a Web Developer</h2>
+  <p>Welcome to my personal portfolio.</p>
+  <h3>My Skills</h3>
+  <ul>
+    <li>HTML</li>
+    <li>CSS</li>
+    <li>JavaScript</li>
+  </ul>
+</body>
+</html>`
+    },
+
+    "html-login": {
+      language: "html",
+      code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Login Page</title>
+</head>
+<body>
+  <h2>Login</h2>
+  <form>
+    <input type="text" placeholder="Username">
+    <br><br>
+    <input type="password" placeholder="Password">
+    <br><br>
+    <button type="button" onclick="alert('Demo login page')">
+      Login
+    </button>
+  </form>
+</body>
+</html>`
+    },
+
+    "html-card": {
+      language: "html",
+      code: `<!DOCTYPE html>
+<html>
+<head>
+  <title>Profile Card</title>
+</head>
+<body>
+  <h2>My Profile</h2>
+  <div>
+    <h3>Amjad</h3>
+    <p>Web Development Learner</p>
+    <p>Welcome to my profile card!</p>
+  </div>
+</body>
+</html>`
+    },
+
+    "css-gradient": {
+      language: "css",
+      code: `body {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 50px;
+  color: white;
+}
+
+h1 {
+  font-size: 36px;
+}
+
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 10px;
+  background: white;
+  color: #764ba2;
+  cursor: pointer;
+}`
+    },
+
+    "js-counter": {
+      language: "javascript",
+      code: `let count = 0;
+
+function increase() {
+  count++;
+  document.getElementById("result").textContent = count;
+}
+
+function decrease() {
+  count--;
+  document.getElementById("result").textContent = count;
+}`
+    },
+
+    "js-calculator": {
+      language: "javascript",
+      code: `function add(a, b) {
+  return a + b;
+}
+
+function subtract(a, b) {
+  return a - b;
+}
+
+console.log("Addition:", add(10, 5));
+console.log("Subtraction:", subtract(10, 5));`
+    }
+  };
+
+  if (!template || !templates[template]) {
+    status.textContent = "Please select a starter template.";
+    return;
+  }
+
+  const selected = templates[template];
+
+  languageSelect.value = selected.language;
+
+  if (playgroundCodeEditor) {
+    playgroundCodeEditor.setValue(selected.code);
+
+    playgroundCodeEditor.setOption(
+      "mode",
+      selected.language === "html"
+        ? "xml"
+        : selected.language
+    );
+
+    playgroundCodeEditor.refresh();
+  } else {
+    document.getElementById("playgroundCode").value =
+      selected.code;
+  }
+
+  status.textContent = "✅ Starter template loaded!";
+}
+  
 function runPlaygroundCode() {
   const language =
     document.getElementById("playgroundLanguage").value;
