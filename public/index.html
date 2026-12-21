@@ -2649,6 +2649,76 @@ async function detectPlaygroundErrors() {
     status.textContent = "❌ " + error.message;
   }
 }
+
+async function autoFixPlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🛠️ MY HELLO AI code fix kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "fix",
+        language,
+        request: "Fix all syntax errors, runtime errors and obvious bugs in this code. Return the complete corrected code inside one fenced code block using the correct language name. Do not include multiple code blocks. Before the code, briefly explain the important fixes. Preserve the original functionality. If no fixes are needed, say so clearly.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Auto Fix response nahi mila.");
+    }
+
+    const match = data.reply.match(
+      /```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]*?)```/
+    );
+
+    if (match) {
+      const fixedCode = match[1].trim();
+
+      if (playgroundCodeEditor) {
+        playgroundCodeEditor.setValue(fixedCode);
+        playgroundCodeEditor.refresh();
+      } else {
+        document.getElementById("playgroundCode").value = fixedCode;
+      }
+
+      explanation.textContent =
+        "✅ AI ne corrected code editor mein apply kar diya!\n\n" +
+        data.reply.replace(match[0], "").trim();
+
+      status.textContent = "✅ Code automatically fixed!";
+    } else {
+      explanation.textContent = data.reply;
+      status.textContent = "⚠️ Corrected code block nahi mila. Response check karo.";
+    }
+
+    explanation.style.display = "block";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
