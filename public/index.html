@@ -3122,6 +3122,60 @@ async function generatePlaygroundDocumentation() {
       "❌ " + error.message;
   }
 }
+
+async function optimizePlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent =
+    "⚡ MY HELLO AI code optimize kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Analyze this code for performance, efficiency, readability and maintainability. Identify unnecessary operations, repeated code, inefficient logic and possible improvements. Give specific optimization suggestions with reasons. Organize the response under these headings: 1. Overall Analysis, 2. Performance Issues, 3. Optimization Suggestions, 4. Improved Code Examples where useful, 5. Final Recommendations. Explain in simple Hindi/Hinglish. Do not modify or replace the original code. Do not claim to have executed or benchmarked it.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Optimization response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent =
+      "✅ Code optimization analysis ready!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
