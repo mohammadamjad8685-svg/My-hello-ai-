@@ -731,6 +731,35 @@ footer {
 >
   🧑‍💻 AI Code Review
   </button>
+  
+<label>🌐 Convert Code To</label>
+
+<select
+  id="playgroundTargetLanguage"
+  style="
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    background:#202b40;
+    color:white;
+    border-radius:10px;
+  "
+>
+  <option value="python">Python</option>
+  <option value="javascript">JavaScript</option>
+  <option value="html">HTML</option>
+  <option value="css">CSS</option>
+  <option value="java">Java</option>
+  <option value="cpp">C++</option>
+</select>
+
+<button
+  class="secondary"
+  onclick="translatePlaygroundCode()"
+>
+  🌐 AI Code Translator
+</button>
+  
 </div>
   
 
