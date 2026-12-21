@@ -619,22 +619,56 @@ footer {
 
   <h3 style="color:#b69cff;">💻 AI Code Playground</h3>
 
-  <label>Choose Language</label>
-  <select id="playgroundLanguage" style="
-    width:100%;
-    padding:12px;
-    margin:8px 0;
-    background:#202b40;
-    color:white;
-    border-radius:10px;
-  ">
-    <option value="html">HTML</option>
-    <option value="css">CSS</option>
-    <option value="javascript">JavaScript</option>
-  </select>
+  
+<label>Choose Language</label>
+<select id="playgroundLanguage" style="
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  background:#202b40;
+  color:white;
+  border-radius:10px;
+">
+  <option value="html">HTML</option>
+  <option value="css">CSS</option>
+  <option value="javascript">JavaScript</option>
+</select>
 
-  <label>Write Your Code</label>
-  <textarea id="playgroundCode" rows="12" placeholder="Write your HTML, CSS or JavaScript code here..." style="
+<label>🚀 Choose Starter Template</label>
+<select id="playgroundTemplate" style="
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  background:#202b40;
+  color:white;
+  border-radius:10px;
+">
+  <option value="">Select a template</option>
+  <option value="html-basic">Basic HTML Page</option>
+  <option value="html-portfolio">Personal Portfolio</option>
+  <option value="html-login">Login Page</option>
+  <option value="html-card">Profile Card</option>
+  <option value="css-gradient">CSS Gradient Design</option>
+  <option value="js-counter">JavaScript Counter</option>
+  <option value="js-calculator">JavaScript Calculator</option>
+</select>
+
+<button onclick="loadPlaygroundTemplate()" style="
+  width:100%;
+  padding:12px;
+  margin:5px 0 12px;
+  background:#7955d9;
+  color:white;
+  border:0;
+  border-radius:10px;
+">
+  🚀 Load Starter Template
+</button>
+
+<label>Write Your Code</label>
+<textarea id="playgroundCode" rows="12"
+  placeholder="Write your HTML, CSS or JavaScript code here..."
+  style="
     width:100%;
     box-sizing:border-box;
     padding:12px;
@@ -646,6 +680,7 @@ footer {
     font-family:monospace;
     font-size:14px;
   "></textarea>
+  
 
   <div class="controls">
     <button onclick="runPlaygroundCode()">▶️ Run Code</button>
