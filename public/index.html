@@ -2541,7 +2541,54 @@ async function formatPlaygroundCode() {
       "❌ Formatting error: " + error.message;
   }
 }
-  
+async function explainPlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🤖 MY HELLO AI code samajh raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request: "Explain this code in simple Hindi/Hinglish, step by step. Explain what it does, important lines and functions, and expected output. Do not rewrite the code.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("AI explanation nahi mili.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent = "✅ Code explanation ready!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}  
 function runPlaygroundCode() {
   const language =
     document.getElementById("playgroundLanguage").value;
