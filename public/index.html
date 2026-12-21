@@ -3244,6 +3244,60 @@ async function scanPlaygroundSecurity() {
       "❌ " + error.message;
   }
 }
+ 
+async function analyzePlaygroundComplexity() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent =
+    "📊 MY HELLO AI code complexity analyze kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Analyze the algorithmic complexity of the supplied code. Explain: 1. Time Complexity using Big O notation, 2. Space Complexity using Big O notation, 3. Loop and nested-loop analysis, 4. Important operations affecting performance, 5. Best, average and worst cases where applicable, 6. Possible complexity improvements. Explain every Big O result with reasoning based on the actual code. If complexity cannot be determined precisely, state the assumptions. Do not invent benchmark results. Explain in simple Hindi/Hinglish with clear headings and examples. Do not modify the original code.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Complexity analysis response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent =
+      "✅ Code complexity analysis ready!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
