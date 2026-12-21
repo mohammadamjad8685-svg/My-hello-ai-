@@ -2724,6 +2724,79 @@ async function autoFixPlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }
+ 
+async function generatePlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const request = prompt(
+    "🤖 MY HELLO AI ko batao kya code generate karna hai:"
+  );
+
+  if (!request || !request.trim()) {
+    status.textContent = "Pehle apni coding requirement likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🚀 MY HELLO AI code generate kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "generate",
+        language,
+        request:
+          "Generate complete working code for this request: " +
+          request +
+          ". Return the complete code inside exactly one fenced code block. Use the correct language. Keep explanations outside the code block. Make the code beginner-friendly.",
+        code: ""
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Code generation response nahi mila.");
+    }
+
+    const match = data.reply.match(
+      /```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]*?)```/
+    );
+
+    if (!match) {
+      explanation.textContent = data.reply;
+      explanation.style.display = "block";
+      status.textContent = "⚠️ AI response mein code block nahi mila.";
+      return;
+    }
+
+    const generatedCode = match[1].trim();
+
+    if (playgroundCodeEditor) {
+      playgroundCodeEditor.setValue(generatedCode);
+      playgroundCodeEditor.refresh();
+    } else {
+      document.getElementById("playgroundCode").value = generatedCode;
+    }
+
+    explanation.textContent =
+      "✅ AI generated code successfully loaded into Playground!\n\n" +
+      data.reply.replace(match[0], "").trim();
+
+    explanation.style.display = "block";
+    status.textContent = "🎉 AI Code Generation successful!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
