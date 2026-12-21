@@ -3183,6 +3183,60 @@ async function optimizePlaygroundCode() {
       "❌ " + error.message;
   }
 }
+
+async function scanPlaygroundSecurity() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent =
+    "🔐 MY HELLO AI security scan kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Perform a defensive security review of the supplied code. Look for potential hardcoded API keys or passwords, XSS, unsafe input handling, authentication weaknesses, insecure database query patterns, sensitive information exposure, and unsafe error handling where relevant to this language. Do not assume an issue exists without evidence. Organize the report under these headings: 1. Security Summary, 2. Potential Vulnerabilities, 3. Severity (Critical, High, Medium, Low, or Informational), 4. Evidence from the Code, 5. Recommended Fixes, 6. Final Security Recommendations. Explain in simple Hindi/Hinglish. If no issue is found, say no obvious issue was detected in the reviewed code. Do not modify the original code. Do not claim that the code or app is completely secure.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Security scan report nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent =
+      "✅ Security scan complete!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
