@@ -2880,6 +2880,55 @@ async function improvePlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }
+
+async function reviewPlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "🧑‍💻 MY HELLO AI tumhara code review kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request:
+          "Act as a professional code reviewer. Review the supplied code without changing it. Organize your review under these headings: 1. Overall Code Quality, 2. Potential Bugs, 3. Common Security Risks, 4. Performance, 5. Best Practices, 6. Improvement Suggestions. Explain each finding clearly in simple Hindi/Hinglish. If a category has no issue, say so. Do not claim that code is completely secure or bug-free.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Code review response nahi mila.");
+    }
+
+    explanation.textContent = data.reply;
+    explanation.style.display = "block";
+
+    status.textContent = "✅ AI Code Review complete!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
