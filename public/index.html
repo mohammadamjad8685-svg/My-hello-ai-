@@ -2456,6 +2456,74 @@ console.log("Subtraction:", subtract(10, 5));`
 
   status.textContent = "✅ Starter template loaded!";
 }
+ 
+async function formatPlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  if (typeof prettier === "undefined" ||
+      typeof prettierPlugins === "undefined") {
+    status.textContent = "❌ Formatter library load nahi hui.";
+    return;
+  }
+
+  let parser;
+  let plugins = [];
+
+  if (language === "html") {
+    parser = "html";
+    plugins = [prettierPlugins.html];
+
+  } else if (language === "css") {
+    parser = "css";
+    plugins = [prettierPlugins.postcss];
+
+  } else if (language === "javascript") {
+    parser = "babel";
+    plugins = [
+      prettierPlugins.babel,
+      prettierPlugins.estree
+    ];
+  }
+
+  try {
+    status.textContent = "⏳ Formatting code...";
+
+    const formattedCode = await prettier.format(code, {
+      parser: parser,
+      plugins: plugins,
+      tabWidth: 2,
+      useTabs: false,
+      semi: true,
+      singleQuote: true
+    });
+
+    if (playgroundCodeEditor) {
+      playgroundCodeEditor.setValue(formattedCode);
+      playgroundCodeEditor.refresh();
+    } else {
+      document.getElementById("playgroundCode").value =
+        formattedCode;
+    }
+
+    status.textContent = "✅ Code formatted successfully!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ Formatting error: " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
