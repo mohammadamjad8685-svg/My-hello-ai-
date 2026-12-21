@@ -2803,6 +2803,77 @@ async function generatePlaygroundCode() {
     status.textContent = "❌ " + error.message;
   }
 }
+ 
+async function improvePlaygroundCode() {
+  const status = document.getElementById("playgroundStatus");
+  const explanation = document.getElementById("playgroundExplanation");
+  const language = document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  explanation.style.display = "none";
+  explanation.textContent = "";
+
+  status.textContent = "✨ MY HELLO AI tumhara code improve kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "improve",
+        language,
+        request:
+          "Improve this code professionally. Make it cleaner, more readable, well-organized and efficient. Preserve its original functionality and expected behavior. Do not remove important features. Return the complete improved code inside exactly one fenced code block using the correct language. Briefly explain the improvements outside the code block.",
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Code improvement response nahi mila.");
+    }
+
+    const match = data.reply.match(
+      /```(?:[a-zA-Z0-9_+#.-]*)[ \t]*\r?\n([\s\S]*?)```/
+    );
+
+    if (!match) {
+      explanation.textContent = data.reply;
+      explanation.style.display = "block";
+      status.textContent = "⚠️ Improved code block nahi mila.";
+      return;
+    }
+
+    const improvedCode = match[1].trim();
+
+    if (playgroundCodeEditor) {
+      playgroundCodeEditor.setValue(improvedCode);
+      playgroundCodeEditor.refresh();
+    } else {
+      document.getElementById("playgroundCode").value = improvedCode;
+    }
+
+    explanation.textContent =
+      "✅ Code successfully improved!\n\n" +
+      data.reply.replace(match[0], "").trim();
+
+    explanation.style.display = "block";
+    status.textContent = "🎉 AI Code Improvement successful!";
+
+  } catch (error) {
+    status.textContent = "❌ " + error.message;
+  }
+}
   
 function runPlaygroundCode() {
   const language =
