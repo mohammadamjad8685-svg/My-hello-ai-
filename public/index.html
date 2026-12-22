@@ -1474,26 +1474,48 @@ footer {
     🚀 AI ARCHITECTURE ANALYZER ULTRA
   </h2>
 
-  <div
-    id="architectureUltraOverview"
-    style="
-      padding:12px;
-      background:#080e1a;
-      border-radius:10px;
-      margin-top:12px;
-    "
-  >
-    <h3>📊 Architecture Dashboard</h3>
-    <p id="architectureUltraScore">
-      Quality Score: Waiting for analysis
-    </p>
-    <p id="architectureUltraComponents">
-      Components: Waiting for analysis
-    </p>
-    <p id="architectureUltraDependencies">
-      Dependencies: Waiting for analysis
-    </p>
+  
+<div
+  id="architectureUltraOverview"
+  style="
+    padding:12px;
+    background:#080e1a;
+    border-radius:10px;
+    margin-top:12px;
+  "
+>
+  <h3>📊 Architecture Dashboard</h3>
+
+  <div style="
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:10px;
+    margin-top:12px;
+  ">
+
+    <div style="background:#17243b;padding:12px;border-radius:10px;">
+      <strong>🏆 Quality Score</strong>
+      <p id="architectureUltraScore">Waiting for analysis</p>
+    </div>
+
+    <div style="background:#17243b;padding:12px;border-radius:10px;">
+      <strong>🧩 Components</strong>
+      <p id="architectureUltraComponents">Waiting for analysis</p>
+    </div>
+
+    <div style="background:#17243b;padding:12px;border-radius:10px;">
+      <strong>🔗 Dependencies</strong>
+      <p id="architectureUltraDependencies">Waiting for analysis</p>
+    </div>
+
+    <div style="background:#17243b;padding:12px;border-radius:10px;">
+      <strong>📊 Analysis Status</strong>
+      <p id="architectureUltraStatus">Not started</p>
+    </div>
+
   </div>
+</div>
+  
 
   <h3 style="color:#b69cff;">
     🏛️ Complete Architecture Report
