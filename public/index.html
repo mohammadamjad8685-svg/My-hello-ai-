@@ -4565,6 +4565,25 @@ if (scoreBar) {
 } else {
   scoreBar.style.background = "#22c55e";
   }
+  const scoreExplanation = document.getElementById(
+  "architectureUltraScoreExplanation"
+);
+
+if (scoreExplanation) {
+  if (!scoreMatch) {
+    scoreExplanation.textContent =
+      "AI quality score was not detected in the report.";
+  } else if (qualityScore < 40) {
+    scoreExplanation.textContent =
+      "🔴 Low Score: Architecture needs significant improvement.";
+  } else if (qualityScore < 70) {
+    scoreExplanation.textContent =
+      "🟠 Medium Score: Architecture has room for improvement.";
+  } else {
+    scoreExplanation.textContent =
+      "🟢 High Score: Architecture looks well-structured.";
+  }
+}
 }
     const componentMatch =
       result.match(/(?:components|modules)[^\d]{0,30}(\d+)/i);
