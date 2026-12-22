@@ -1494,8 +1494,31 @@ footer {
   ">
 
     <div style="background:#17243b;padding:12px;border-radius:10px;">
-      <strong>🏆 Quality Score</strong>
-      <p id="architectureUltraScore">Waiting for analysis</p>
+  <strong>🏆 Quality Score</strong>
+
+  <p id="architectureUltraScore">
+    Waiting for analysis
+  </p>
+
+  <div style="
+    width:100%;
+    height:12px;
+    background:#080e1a;
+    border-radius:10px;
+    overflow:hidden;
+    margin-top:8px;
+  ">
+    <div
+      id="architectureUltraScoreBar"
+      style="
+        width:0%;
+        height:100%;
+        background:linear-gradient(90deg,#7c3aed,#22c55e);
+        border-radius:10px;
+        transition:width 0.5s ease;
+      "
+    ></div>
+  </div>
     </div>
 
     <div style="background:#17243b;padding:12px;border-radius:10px;">
