@@ -4541,6 +4541,9 @@ await analyzeArchitectureUltraMultiFiles();
     console.error("Architecture ULTRA error:", error);
 
     report.textContent =
+      if (dashboardStatus) {
+  dashboardStatus.textContent = "❌ Analysis failed";
+    }
       "❌ Architecture analysis failed.\n\n" +
       (error.message || error);
 
