@@ -3814,6 +3814,104 @@ IMPORTANT:
       "❌ Diagram generation failed: " + error.message;
   }
 }
+
+async function analyzePlaygroundArchitecture() {
+  const status = document.getElementById("playgroundStatus");
+
+  const output = document.getElementById(
+    "playgroundArchitectureOutput"
+  );
+
+  const results = document.getElementById(
+    "playgroundArchitectureResults"
+  );
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  results.style.display = "none";
+  output.textContent = "";
+
+  status.textContent =
+    "🏛️ MY HELLO AI code architecture analyse kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request: `
+You are MY HELLO AI Advanced Code Architecture Analyzer.
+
+Analyse the supplied source code and create a detailed report with these five sections:
+
+1. CODE ARCHITECTURE ANALYSIS
+- Explain the overall architecture.
+- Identify the main responsibilities and execution flow.
+- Describe the design pattern only if supported by the code.
+
+2. MODULE & COMPONENT DETECTION
+- Identify functions, classes, modules and components.
+- Explain their responsibilities.
+- Identify entry points where possible.
+
+3. DEPENDENCY ANALYSIS
+- Identify imports, libraries and external dependencies visible in the code.
+- Explain which components depend on other components.
+- Clearly mention when dependency information is unavailable.
+
+4. CODE STRUCTURE VISUALIZATION
+- Create a Mermaid flowchart or graph showing the actual code structure.
+- Use valid Mermaid syntax inside a fenced mermaid code block.
+- Do not invent connections.
+
+5. ARCHITECTURE REPORT
+- Mention strengths.
+- Identify possible architecture improvements.
+- Mention limitations and missing context.
+
+IMPORTANT:
+- Analyse only the supplied code.
+- Do not claim to have inspected files that were not supplied.
+- Do not invent modules, dependencies or components.
+- Use simple Hindi/Hinglish.
+- Do not modify or execute the original code.
+        `,
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error(
+        "Architecture analysis response nahi mila."
+      );
+    }
+
+    output.textContent = data.reply;
+    results.style.display = "block";
+
+    status.textContent =
+      "✅ Code Architecture Analysis complete!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ Architecture analysis failed: " + error.message;
+  }
+  }
   
 async function optimizePlaygroundCode() {
   const status = document.getElementById("playgroundStatus");
