@@ -3965,7 +3965,21 @@ IMPORTANT:
     const refactoredCode = codeMatch
       ? codeMatch[1].trim()
       : "";
+const codeContainer = document.getElementById(
+  "refactoredCodeContainer"
+);
 
+const codeOutput = document.getElementById(
+  "refactoredCodeOutput"
+);
+
+if (refactoredCode) {
+  codeOutput.textContent = refactoredCode;
+  codeContainer.style.display = "block";
+} else {
+  codeOutput.textContent = "";
+  codeContainer.style.display = "none";
+}
     results.textContent =
       "♻️ AI CODE REFACTORING REPORT\n\n" +
       report +
