@@ -3905,17 +3905,28 @@ IMPORTANT:
       })
     });
 
+    
     const report =
       response.reply ||
       response.message ||
       response.output ||
       "No refactoring report received.";
 
-    results.textContent =
-      "♻️ AI CODE REFACTORING REPORT\n\n" + report;
+    const codeMatch = report.match(
+      /```(?:javascript|js|html|css|python|java|cpp)?\s*([\s\S]*?)```/i
+    );
 
-    status.textContent =
-      "✅ Code refactoring complete!";
+    const refactoredCode = codeMatch
+      ? codeMatch[1].trim()
+      : "";
+
+    results.textContent =
+      "♻️ AI CODE REFACTORING REPORT\n\n" +
+      report +
+      (refactoredCode
+        ? "\n\n✅ Refactored code successfully detected."
+        : "\n\n⚠️ Refactored code block was not detected. Showing the original AI report.");
+    
 
   } catch (error) {
     console.error("Code refactoring error:", error);
