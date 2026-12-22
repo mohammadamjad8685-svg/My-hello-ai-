@@ -4418,6 +4418,9 @@ if (dashboardStatus) {
       "No architecture report received.";
 
     report.textContent = result;
+    if (dashboardStatus) {
+  dashboardStatus.textContent = "✅ Analysis completed";
+    }
     // AI AUTOMATIC ARCHITECTURE DOCUMENTATION
 
 const documentationSection = document.getElementById(
