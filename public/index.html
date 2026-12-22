@@ -3985,7 +3985,49 @@ IMPORTANT:
       "⚠️ Code refactoring failed.";
   }
 }
-  
+function copyRefactoredCode() {
+  const code = document.getElementById(
+    "refactoredCodeOutput"
+  ).textContent;
+
+  if (!code.trim()) {
+    alert("No refactored code available.");
+    return;
+  }
+
+  navigator.clipboard.writeText(code)
+    .then(() => {
+      alert("✅ Refactored code copied!");
+    })
+    .catch(() => {
+      alert("❌ Unable to copy code.");
+    });
+}
+
+
+function applyRefactoredCode() {
+  const code = document.getElementById(
+    "refactoredCodeOutput"
+  ).textContent;
+
+  if (!code.trim()) {
+    alert("No refactored code available.");
+    return;
+  }
+
+  if (playgroundCodeEditor) {
+    playgroundCodeEditor.setValue(code);
+  } else {
+    document.getElementById(
+      "playgroundCode"
+    ).value = code;
+  }
+
+  document.getElementById(
+    "playgroundStatus"
+  ).textContent =
+    "✅ Refactored code applied to editor!";
+}  
 function copyPlaygroundCode() {
   const code = playgroundCodeEditor
     ? playgroundCodeEditor.getValue()
