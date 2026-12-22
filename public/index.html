@@ -3671,6 +3671,93 @@ Original programming language: ${language}
 }
 
 
+async function generatePlaygroundDiagram() {
+  const status = document.getElementById("playgroundStatus");
+
+  const output = document.getElementById(
+    "playgroundDiagramOutput"
+  );
+
+  const results = document.getElementById(
+    "playgroundDiagramResults"
+  );
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  results.style.display = "none";
+  output.textContent = "";
+
+  status.textContent =
+    "🧠 MY HELLO AI code diagrams generate kar raha hai...";
+
+  try {
+    const data = await apiRequest("/coding", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        userId,
+        task: "explain",
+        language,
+        request: `
+You are MY HELLO AI Advanced Code Diagram Generator.
+
+Analyse the supplied source code and create these five sections:
+
+1. FLOWCHART
+Create a Mermaid flowchart using flowchart TD.
+
+2. FUNCTION FLOW DIAGRAM
+Show how the important functions connect and call each other.
+
+3. CODE LOGIC DIAGRAM
+Show the main logic, decisions and processing steps.
+
+4. MERMAID DIAGRAM
+Provide a valid Mermaid diagram that represents the code structure.
+
+5. DIAGRAM EXPLANATION
+Explain each diagram in simple Hindi/Hinglish.
+
+IMPORTANT:
+- Use only logic that actually exists in the source code.
+- Do not invent functions, conditions or execution steps.
+- Put Mermaid source inside fenced mermaid code blocks.
+- Keep diagrams readable and syntactically valid.
+- Do not modify the original source code.
+- Do not execute the code.
+        `,
+        code
+      })
+    });
+
+    if (!data.success || !data.reply) {
+      throw new Error("Diagram response nahi mila.");
+    }
+
+    output.textContent = data.reply;
+    results.style.display = "block";
+
+    status.textContent =
+      "✅ AI Code Diagrams generated successfully!";
+
+  } catch (error) {
+    status.textContent =
+      "❌ Diagram generation failed: " + error.message;
+  }
+}
+  
 async function optimizePlaygroundCode() {
   const status = document.getElementById("playgroundStatus");
   const explanation = document.getElementById("playgroundExplanation");
