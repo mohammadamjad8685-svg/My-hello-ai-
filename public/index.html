@@ -4232,6 +4232,119 @@ async function analyzePlaygroundQuality() {
       "⚠️ Code quality analysis failed.";
   }
 }
+
+async function analyzePlaygroundPerformance() {
+  const language = document.getElementById(
+    "playgroundLanguage"
+  ).value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  const results = document.getElementById(
+    "playgroundPerformanceResults"
+  );
+
+  const reportBox = document.getElementById(
+    "playgroundPerformanceReport"
+  );
+
+  const scoreBox = document.getElementById(
+    "performanceScoreValue"
+  );
+
+  const status = document.getElementById(
+    "playgroundStatus"
+  );
+
+  if (!code.trim()) {
+    status.textContent = "Pehle code likho.";
+    return;
+  }
+
+  results.style.display = "block";
+  reportBox.textContent =
+    "⚡ Analysing code performance...";
+
+  scoreBox.textContent = "--/100";
+  status.textContent =
+    "AI Performance Analysis running...";
+
+  try {
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: userId,
+        task: "explain",
+        language: language,
+        code: code,
+        request:
+          "Perform a detailed static code performance analysis. " +
+          "Analyse all five categories together:\n" +
+          "1. Execution Efficiency: identify inefficient operations and logic.\n" +
+          "2. Loop Optimization: inspect loops, nested loops and repeated calculations.\n" +
+          "3. Memory Usage Analysis: identify possible memory inefficiencies, " +
+          "unnecessary allocations and memory leak risks where applicable.\n" +
+          "4. Performance Bottlenecks: identify code sections that may become slow " +
+          "and explain why.\n" +
+          "5. Overall Estimated Performance Score from 0 to 100.\n\n" +
+          "Use this exact report structure:\n" +
+          "OVERALL PERFORMANCE SCORE: [number]/100\n\n" +
+          "1. EXECUTION EFFICIENCY:\n" +
+          "2. LOOP OPTIMIZATION:\n" +
+          "3. MEMORY USAGE ANALYSIS:\n" +
+          "4. PERFORMANCE BOTTLENECKS:\n" +
+          "5. PERFORMANCE SCORE EXPLANATION:\n" +
+          "OPTIMIZATION SUGGESTIONS:\n" +
+          "IMPROVED CODE EXAMPLE:\n\n" +
+          "Be specific to the supplied code. Do not invent problems. " +
+          "If a category is not applicable, explain why. " +
+          "Do not claim actual execution time or memory measurements. " +
+          "This is static analysis, not runtime profiling."
+      })
+    });
+
+    const report =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No performance analysis received.";
+
+    const scoreMatch = report.match(
+      /OVERALL PERFORMANCE SCORE:\s*(\d{1,3})\s*\/\s*100/i
+    );
+
+    if (scoreMatch) {
+      const score = Math.min(
+        100,
+        Number(scoreMatch[1])
+      );
+
+      scoreBox.textContent = score + "/100";
+    } else {
+      scoreBox.textContent = "N/A";
+    }
+
+    reportBox.textContent = report;
+
+    status.textContent =
+      "✅ AI Performance Analysis complete!";
+
+  } catch (error) {
+    console.error(
+      "Performance analysis error:",
+      error
+    );
+
+    reportBox.textContent =
+      "❌ Performance analysis failed.\n\n" +
+      (error.message || "Please try again.");
+
+    status.textContent =
+      "⚠️ Performance analysis failed.";
+  }
+          }
   
 function copyRefactoredCode() {
   const code = document.getElementById(
