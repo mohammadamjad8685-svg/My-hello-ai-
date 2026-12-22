@@ -4542,6 +4542,12 @@ if (scoreBar) {
     : 0;
 
   scoreBar.style.width = qualityScore + "%";
+  score.textContent =
+  "AI-Estimated Quality Score: " +
+  qualityScore +
+  "/100 (" +
+  qualityScore +
+  "%)";
   if (qualityScore < 40) {
   scoreBar.style.background = "#ef4444";
 } else if (qualityScore < 70) {
