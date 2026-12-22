@@ -3718,6 +3718,98 @@ Important:
       "⚠️ Coverage analysis failed.";
   }
 }
+
+async function debugPlaygroundCode() {
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const results =
+    document.getElementById("playgroundDebuggerResults");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  results.style.display = "block";
+  results.textContent =
+    "🐛 AI Code Debugger is analysing your code...";
+
+  status.textContent = "Debugging in progress...";
+
+  try {
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: userId,
+        task: "explain",
+        language: language,
+        code: code,
+        request: `
+Act as a professional code debugger.
+
+Analyse the supplied ${language} code carefully.
+
+Provide a detailed debugging report with these sections:
+
+1. BUGS FOUND
+Identify actual bugs and their locations where possible.
+
+2. ERROR EXPLANATION
+Explain why each bug or error occurs.
+
+3. POSSIBLE RUNTIME ERRORS
+Identify potential runtime problems.
+
+4. LOGIC ISSUES
+Find incorrect logic or unexpected behaviour.
+
+5. SUGGESTED FIXES
+Give clear suggestions to fix each identified issue.
+
+6. DEBUGGING TIPS
+Provide useful tips to prevent similar bugs.
+
+Important:
+- Do not modify or execute the original code.
+- Do not invent bugs.
+- If no clear bug is found, say so.
+- Distinguish confirmed bugs from possible issues.
+- Use simple language and clear headings.
+`
+      })
+    });
+
+    const report =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No debugging report received.";
+
+    results.textContent =
+      "🐛 AI CODE DEBUGGER REPORT\n\n" + report;
+
+    status.textContent =
+      "✅ Code debugging complete!";
+
+  } catch (error) {
+    console.error("Code debugger error:", error);
+
+    results.textContent =
+      "❌ Debugging failed.\n\n" +
+      (error.message || "Please try again.");
+
+    status.textContent =
+      "⚠️ Code debugging failed.";
+  }
+}
   
 function copyPlaygroundCode() {
   const code = playgroundCodeEditor
