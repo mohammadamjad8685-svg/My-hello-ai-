@@ -4014,7 +4014,130 @@ IMPORTANT:
       "❌ Architecture analysis failed: " + error.message;
   }
   }
-  
+async function analyzePlaygroundArchitectureUltra() {
+  const editor =
+    typeof playgroundCodeEditor !== "undefined" &&
+    playgroundCodeEditor
+      ? playgroundCodeEditor
+      : null;
+
+  const code = editor
+    ? editor.getValue()
+    : document.getElementById("playgroundCode")?.value || "";
+
+  const dashboard =
+    document.getElementById("playgroundArchitectureUltra");
+
+  const report =
+    document.getElementById("architectureUltraReport");
+
+  const score =
+    document.getElementById("architectureUltraScore");
+
+  const components =
+    document.getElementById("architectureUltraComponents");
+
+  const dependencies =
+    document.getElementById("architectureUltraDependencies");
+
+  if (!code.trim()) {
+    alert("Pehle Playground mein code likho.");
+    return;
+  }
+
+  dashboard.style.display = "block";
+
+  report.textContent =
+    "🚀 AI Architecture Analyzer ULTRA\n\n" +
+    "Analyzing your code. Please wait...";
+
+  score.textContent = "Quality Score: Analyzing...";
+  components.textContent = "Components: Analyzing...";
+  dependencies.textContent = "Dependencies: Analyzing...";
+
+  try {
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        task: "explain",
+        language: document.getElementById(
+          "playgroundLanguage"
+        )?.value || "javascript",
+
+        code: code,
+
+        request:
+          "Perform an advanced software architecture analysis. " +
+          "Return a detailed report with these sections:\n\n" +
+
+          "1. ARCHITECTURE OVERVIEW\n" +
+          "2. COMPONENT AND MODULE DETECTION\n" +
+          "3. DEPENDENCY ANALYSIS\n" +
+          "4. ARCHITECTURE PATTERN DETECTION\n" +
+          "5. AI-ESTIMATED ARCHITECTURE QUALITY SCORE (0-100) WITH REASONS\n" +
+          "6. ARCHITECTURE RISK DETECTOR\n" +
+          "7. ARCHITECTURE IMPROVEMENT SUGGESTIONS\n" +
+          "8. AUTOMATIC ARCHITECTURE DOCUMENTATION\n" +
+          "9. MERMAID FLOWCHART CODE\n" +
+          "10. FINAL ARCHITECTURE SUMMARY\n\n" +
+
+          "Important: Analyze only the supplied code. " +
+          "Do not invent files, dependencies, components or metrics. " +
+          "Clearly label estimates and mention limitations. " +
+          "Keep Mermaid diagram code inside a fenced mermaid code block."
+      })
+    });
+
+    const result =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No architecture report received.";
+
+    report.textContent = result;
+
+    const scoreMatch =
+      result.match(/(?:quality score|score)[^\d]{0,30}(\d{1,3})/i);
+
+    const componentMatch =
+      result.match(/(?:components|modules)[^\d]{0,30}(\d+)/i);
+
+    const dependencyMatch =
+      result.match(/dependencies[^\d]{0,30}(\d+)/i);
+
+    score.textContent = scoreMatch
+      ? "AI-Estimated Quality Score: " + scoreMatch[1] + "/100"
+      : "Quality Score: See detailed report";
+
+    components.textContent = componentMatch
+      ? "Detected Components: " + componentMatch[1]
+      : "Components: See detailed report";
+
+    dependencies.textContent = dependencyMatch
+      ? "Detected Dependencies: " + dependencyMatch[1]
+      : "Dependencies: See detailed report";
+
+    if (typeof addExplanation === "function") {
+      addExplanation(
+        "AI Architecture Analyzer ULTRA",
+        result
+      );
+    }
+
+    console.log("Architecture ULTRA analysis:", result);
+
+  } catch (error) {
+    console.error("Architecture ULTRA error:", error);
+
+    report.textContent =
+      "❌ Architecture analysis failed.\n\n" +
+      (error.message || error);
+
+    score.textContent = "Quality Score: Failed";
+    components.textContent = "Components: Unavailable";
+    dependencies.textContent = "Dependencies: Unavailable";
+  }
+      }  
 async function optimizePlaygroundCode() {
   const status = document.getElementById("playgroundStatus");
   const explanation = document.getElementById("playgroundExplanation");
