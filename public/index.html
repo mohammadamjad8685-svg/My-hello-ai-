@@ -4268,6 +4268,7 @@ async function analyzePlaygroundArchitectureUltra() {
     report.textContent = result;
 
 renderArchitectureUltraDiagram(result);
+    await renderArchitectureUltraDependencyGraph(result);
 // AI ARCHITECTURE PATTERN DETECTION
 
 const patternSection = document.getElementById(
