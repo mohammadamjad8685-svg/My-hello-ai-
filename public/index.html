@@ -3835,6 +3835,99 @@ Important:
       "⚠️ Code debugging failed.";
   }
 }
+
+async function refactorPlaygroundCode() {
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const results =
+    document.getElementById("playgroundRefactoringResults");
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  const code = playgroundCodeEditor
+    ? playgroundCodeEditor.getValue()
+    : document.getElementById("playgroundCode").value;
+
+  if (!code.trim()) {
+    status.textContent = "Pehle apna code likho.";
+    return;
+  }
+
+  results.style.display = "block";
+  results.textContent =
+    "♻️ AI Code Refactoring Assistant is working...";
+
+  status.textContent = "Code refactoring in progress...";
+
+  try {
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        userId: userId,
+        task: "improve",
+        language: language,
+        code: code,
+        request: `
+Act as a professional software engineer.
+
+Refactor the supplied ${language} code.
+
+Requirements:
+
+1. Improve code readability.
+2. Improve code structure.
+3. Identify and reduce unnecessary duplication.
+4. Improve variable and function naming where appropriate.
+5. Simplify unnecessarily complex logic.
+6. Follow suitable coding best practices.
+7. Preserve the original functionality.
+8. Avoid adding unnecessary dependencies.
+
+Return your answer using these headings:
+
+REFACTORING SUMMARY
+Explain the improvements.
+
+REFACTORED CODE
+Provide the complete updated code inside a language-labelled code block.
+
+CHANGES MADE
+List the important changes.
+
+IMPORTANT:
+- Do not invent functionality.
+- Do not remove necessary features.
+- Explain any assumptions.
+- Do not claim the refactored code was executed or tested.
+`
+      })
+    });
+
+    const report =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No refactoring report received.";
+
+    results.textContent =
+      "♻️ AI CODE REFACTORING REPORT\n\n" + report;
+
+    status.textContent =
+      "✅ Code refactoring complete!";
+
+  } catch (error) {
+    console.error("Code refactoring error:", error);
+
+    results.textContent =
+      "❌ Refactoring failed.\n\n" +
+      (error.message || "Please try again.");
+
+    status.textContent =
+      "⚠️ Code refactoring failed.";
+  }
+}
   
 function copyPlaygroundCode() {
   const code = playgroundCodeEditor
