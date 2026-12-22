@@ -4285,6 +4285,84 @@ if (patternSection && patternOutput) {
     dependencies.textContent = "Dependencies: Unavailable";
   }
       }
+  async function analyzeArchitectureUltraMultiFiles() {
+  const section = document.getElementById(
+    "architectureUltraMultiFile"
+  );
+
+  const output = document.getElementById(
+    "architectureUltraMultiFileOutput"
+  );
+
+  if (!section || !output) return;
+
+  section.style.display = "block";
+  output.textContent = "📁 Analyzing multiple files...";
+
+  try {
+    if (typeof multiFileData === "undefined") {
+      output.textContent =
+        "Multi-File Editor data is not available.";
+      return;
+    }
+
+    const htmlCode = multiFileData.html || "";
+    const cssCode = multiFileData.css || "";
+    const jsCode = multiFileData.javascript || "";
+
+    const combinedCode =
+      "FILE: index.html\n" +
+      htmlCode +
+      "\n\nFILE: style.css\n" +
+      cssCode +
+      "\n\nFILE: script.js\n" +
+      jsCode;
+
+    if (
+      !htmlCode.trim() &&
+      !cssCode.trim() &&
+      !jsCode.trim()
+    ) {
+      output.textContent =
+        "No multi-file code found. Add HTML, CSS or JavaScript in the Multi-File Editor first.";
+      return;
+    }
+
+    const response = await apiRequest("/coding", {
+      method: "POST",
+      body: JSON.stringify({
+        task: "explain",
+        language: "html, css and javascript",
+        code: combinedCode,
+        request:
+          "Analyze these supplied HTML, CSS and JavaScript files together. " +
+          "Explain their architecture, component relationships, " +
+          "dependencies, communication between files, possible " +
+          "architecture patterns, risks and improvement suggestions. " +
+          "Only make claims supported by the supplied code. " +
+          "Clearly mention when information is insufficient."
+      })
+    });
+
+    const result =
+      response.reply ||
+      response.message ||
+      response.output ||
+      "No multi-file analysis received.";
+
+    output.textContent = result;
+
+  } catch (error) {
+    console.error(
+      "Multi-file architecture error:",
+      error
+    );
+
+    output.textContent =
+      "❌ Multi-file analysis failed.\n\n" +
+      (error.message || error);
+  }
+  }
   async function renderArchitectureUltraDiagram(reportText) {
   const container = document.getElementById(
     "architectureUltraDiagram"
