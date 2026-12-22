@@ -4871,6 +4871,66 @@ function copyPlaygroundDocumentation() {
 }
 
 
+function copyPlaygroundDiagram() {
+  const output = document.getElementById(
+    "playgroundDiagramOutput"
+  );
+
+  const diagram = output.textContent;
+
+  if (!diagram.trim()) {
+    alert("Pehle diagram generate karo.");
+    return;
+  }
+
+  navigator.clipboard.writeText(diagram)
+    .then(() => {
+      alert("✅ Diagram code copied!");
+    })
+    .catch(() => {
+      alert("❌ Copy failed. Please try again.");
+    });
+}
+
+
+function downloadPlaygroundDiagram(format) {
+  const output = document.getElementById(
+    "playgroundDiagramOutput"
+  );
+
+  const diagram = output.textContent;
+
+  if (!diagram.trim()) {
+    alert("Pehle diagram generate karo.");
+    return;
+  }
+
+  const extension = format === "md" ? "md" : "txt";
+
+  const mimeType = format === "md"
+    ? "text/markdown"
+    : "text/plain";
+
+  const blob = new Blob(
+    [diagram],
+    { type: mimeType }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "MY-HELLO-AI-Code-Diagrams." + extension;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+  
 function downloadPlaygroundDocumentation(format) {
   const output = document.getElementById(
     "playgroundDocumentationOutput"
