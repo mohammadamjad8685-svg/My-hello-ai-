@@ -4610,7 +4610,17 @@ if (scoreExplanation) {
 }
     const componentMatch =
       result.match(/(?:components|modules)[^\d]{0,30}(\d+)/i);
+const componentsBar = document.getElementById(
+  "architectureUltraComponentsBar"
+);
 
+if (componentsBar) {
+  const componentCount = componentMatch
+    ? Math.min(100, Number(componentMatch[1]))
+    : 0;
+
+  componentsBar.style.width = componentCount + "%";
+}
     const dependencyMatch =
       result.match(/dependencies[^\d]{0,30}(\d+)/i);
 
