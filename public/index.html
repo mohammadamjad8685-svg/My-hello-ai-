@@ -4688,7 +4688,30 @@ if (dependenciesBar) {
     components.textContent = componentMatch
       ? "Detected Components: " + componentMatch[1]
       : "Components: See detailed report";
+const summaryText = document.getElementById(
+  "architectureUltraSummaryText"
+);
 
+if (summaryText) {
+  const quality = scoreMatch
+    ? Math.min(100, Number(scoreMatch[1]))
+    : "Not detected";
+
+  const componentCount = componentMatch
+    ? componentMatch[1]
+    : "Not detected";
+
+  const dependencyCount = dependencyMatch
+    ? dependencyMatch[1]
+    : "Not detected";
+
+  summaryText.textContent =
+    "Architecture analysis completed. " +
+    "AI-Estimated Quality Score: " + quality + "/100. " +
+    "Detected Components: " + componentCount + ". " +
+    "Detected Dependencies: " + dependencyCount + ". " +
+    "See the complete report below for detailed findings.";
+}
     dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
