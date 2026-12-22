@@ -4630,6 +4630,67 @@ function applyRefactoredCode() {
   ).textContent =
     "✅ Refactored code applied to editor!";
 }  
+  
+function copyPlaygroundDocumentation() {
+  const output = document.getElementById(
+    "playgroundDocumentationOutput"
+  );
+
+  const documentation = output.textContent;
+
+  if (!documentation.trim()) {
+    alert("Pehle documentation generate karo.");
+    return;
+  }
+
+  navigator.clipboard.writeText(documentation)
+    .then(() => {
+      alert("✅ Documentation copied!");
+    })
+    .catch(() => {
+      alert("❌ Copy failed. Please try again.");
+    });
+}
+
+
+function downloadPlaygroundDocumentation(format) {
+  const output = document.getElementById(
+    "playgroundDocumentationOutput"
+  );
+
+  const documentation = output.textContent;
+
+  if (!documentation.trim()) {
+    alert("Pehle documentation generate karo.");
+    return;
+  }
+
+  const extension = format === "md" ? "md" : "txt";
+
+  const mimeType = format === "md"
+    ? "text/markdown"
+    : "text/plain";
+
+  const blob = new Blob(
+    [documentation],
+    { type: mimeType }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "MY-HELLO-AI-Code-Documentation." + extension;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+  
 function copyPlaygroundCode() {
   const code = playgroundCodeEditor
     ? playgroundCodeEditor.getValue()
