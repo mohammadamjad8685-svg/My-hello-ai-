@@ -306,6 +306,22 @@ footer {
   rel="stylesheet"
   href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css"
 >
+  <!-- MERMAID ARCHITECTURE DIAGRAM LIBRARY -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+
+<script>
+  window.addEventListener("load", function () {
+    if (typeof mermaid !== "undefined") {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: "dark",
+        securityLevel: "strict"
+      });
+
+      console.log("✅ Mermaid diagram library loaded.");
+    }
+  });
+</script>
 </head>
 
 <body>
