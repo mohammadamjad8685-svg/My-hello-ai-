@@ -4441,6 +4441,7 @@ IMPORTANT:
   }
   }
 async function analyzePlaygroundArchitectureUltra() {
+  const analysisStartTime = Date.now();
   const editor =
     typeof playgroundCodeEditor !== "undefined" &&
     playgroundCodeEditor
