@@ -4722,6 +4722,15 @@ if (summaryText) {
     "Detected Dependencies: " + dependencyCount + ". " +
     "See the complete report below for detailed findings.";
 }
+    const timestamp = document.getElementById(
+  "architectureUltraTimestamp"
+);
+
+if (timestamp) {
+  timestamp.textContent =
+    "🕒 Last analysis: " +
+    new Date().toLocaleString();
+}
     dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
