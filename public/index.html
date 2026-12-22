@@ -4198,6 +4198,80 @@ async function analyzePlaygroundArchitectureUltra() {
     dependencies.textContent = "Dependencies: Unavailable";
   }
       }
+  async function renderArchitectureUltraDiagram(reportText) {
+  const container = document.getElementById(
+    "architectureUltraDiagram"
+  );
+
+  const status = document.getElementById(
+    "architectureUltraDiagramStatus"
+  );
+
+  const visual = document.getElementById(
+    "architectureUltraVisual"
+  );
+
+  if (!container || !status || !visual) return;
+
+  visual.style.display = "block";
+
+  const match = reportText.match(
+    /```mermaid\s*([\s\S]*?)```/i
+  );
+
+  if (!match || !match[1].trim()) {
+    container.textContent =
+      "No Mermaid diagram code was found in the AI report.";
+
+    status.textContent =
+      "⚠️ AI report did not provide Mermaid code.";
+
+    return;
+  }
+
+  if (typeof mermaid === "undefined") {
+    status.textContent =
+      "❌ Mermaid library is not loaded.";
+
+    return;
+  }
+
+  const diagramCode = match[1].trim();
+
+  container.textContent = "Rendering diagram...";
+  status.textContent = "Generating visual architecture...";
+
+  try {
+    const diagramId =
+      "architectureUltraDiagram_" + Date.now();
+
+    const result = await mermaid.render(
+      diagramId,
+      diagramCode
+    );
+
+    container.innerHTML = result.svg;
+
+    const svg = container.querySelector("svg");
+
+    if (svg) {
+      svg.style.maxWidth = "100%";
+      svg.style.height = "auto";
+    }
+
+    status.textContent =
+      "✅ Visual architecture diagram generated!";
+
+  } catch (error) {
+    console.error("Mermaid rendering error:", error);
+
+    container.textContent =
+      "Diagram rendering failed. Please check the Mermaid code in the report.";
+
+    status.textContent =
+      "❌ Diagram rendering failed.";
+  }
+  }
   function copyArchitectureUltraReport() {
   const report = document.getElementById(
     "architectureUltraReport"
