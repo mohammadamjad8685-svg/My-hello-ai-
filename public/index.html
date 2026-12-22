@@ -4302,6 +4302,27 @@ async function analyzePlaygroundArchitectureUltra() {
     report.textContent = result;
 
 renderArchitectureUltraDiagram(result);
+    // AI ARCHITECTURE RISK DETECTION
+
+const riskSection = document.getElementById(
+  "architectureUltraRisks"
+);
+
+const riskOutput = document.getElementById(
+  "architectureUltraRisksOutput"
+);
+
+if (riskSection && riskOutput) {
+  const riskMatch = result.match(
+    /(?:6\.\s*)?ARCHITECTURE RISK DETECTOR([\s\S]*?)(?=\n\s*(?:7\.|7\)|ARCHITECTURE IMPROVEMENT SUGGESTIONS|AUTOMATIC ARCHITECTURE DOCUMENTATION))/i
+  );
+
+  riskSection.style.display = "block";
+
+  riskOutput.textContent = riskMatch
+    ? riskMatch[1].trim()
+    : "Risk details are available in the complete architecture report.";
+}
     await renderArchitectureUltraDependencyGraph(result);
 // AI ARCHITECTURE PATTERN DETECTION
 
