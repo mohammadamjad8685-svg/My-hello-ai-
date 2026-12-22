@@ -4483,6 +4483,80 @@ await analyzeArchitectureUltraMultiFiles();
       "❌ Diagram rendering failed.";
   }
   }
+  async function renderArchitectureUltraDependencyGraph(reportText) {
+  const container = document.getElementById(
+    "architectureUltraDependencyOutput"
+  );
+
+  const status = document.getElementById(
+    "architectureUltraDependencyStatus"
+  );
+
+  const section = document.getElementById(
+    "architectureUltraDependencyGraph"
+  );
+
+  if (!container || !status || !section) return;
+
+  section.style.display = "block";
+
+  const match = reportText.match(
+    /```mermaid\s*([\s\S]*?)```/i
+  );
+
+  if (!match || !match[1].trim()) {
+    container.textContent =
+      "No Mermaid dependency graph found in the AI report.";
+
+    status.textContent =
+      "⚠️ Dependency graph code unavailable.";
+
+    return;
+  }
+
+  if (typeof mermaid === "undefined") {
+    status.textContent =
+      "❌ Mermaid library is not loaded.";
+
+    return;
+  }
+
+  try {
+    const graphCode = match[1].trim();
+
+    container.textContent = "Generating dependency graph...";
+    status.textContent = "Analyzing component relationships...";
+
+    const graphId =
+      "architectureUltraDependency_" + Date.now();
+
+    const rendered = await mermaid.render(
+      graphId,
+      graphCode
+    );
+
+    container.innerHTML = rendered.svg;
+
+    const svg = container.querySelector("svg");
+
+    if (svg) {
+      svg.style.maxWidth = "100%";
+      svg.style.height = "auto";
+    }
+
+    status.textContent =
+      "✅ Dependency graph generated successfully!";
+
+  } catch (error) {
+    console.error("Dependency graph error:", error);
+
+    container.textContent =
+      "Unable to render dependency graph. Check the Mermaid code.";
+
+    status.textContent =
+      "❌ Dependency graph rendering failed.";
+  }
+  }
   function copyArchitectureUltraReport() {
   const report = document.getElementById(
     "architectureUltraReport"
