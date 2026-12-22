@@ -4742,6 +4742,21 @@ if (timestamp) {
     "🕒 Last analysis: " +
     new Date().toLocaleString();
 }
+    const analysisEndTime = Date.now();
+
+const durationElement = document.getElementById(
+  "architectureUltraDuration"
+);
+
+if (durationElement) {
+  const durationSeconds =
+    (analysisEndTime - analysisStartTime) / 1000;
+
+  durationElement.textContent =
+    "⏱️ Analysis Duration: " +
+    durationSeconds.toFixed(2) +
+    " seconds";
+}
     dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
