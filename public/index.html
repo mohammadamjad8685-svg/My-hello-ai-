@@ -3486,9 +3486,17 @@ async function translatePlaygroundCode() {
   }
 }
 
+
 async function generatePlaygroundDocumentation() {
   const status = document.getElementById("playgroundStatus");
-  const explanation = document.getElementById("playgroundExplanation");
+
+  const output = document.getElementById(
+    "playgroundDocumentationOutput"
+  );
+
+  const results = document.getElementById(
+    "playgroundDocumentationResults"
+  );
 
   const language =
     document.getElementById("playgroundLanguage").value;
@@ -3502,11 +3510,11 @@ async function generatePlaygroundDocumentation() {
     return;
   }
 
-  explanation.style.display = "none";
-  explanation.textContent = "";
+  results.style.display = "none";
+  output.textContent = "";
 
   status.textContent =
-    "📚 MY HELLO AI documentation generate kar raha hai...";
+    "📚 MY HELLO AI complete documentation generate kar raha hai...";
 
   try {
     const data = await apiRequest("/coding", {
@@ -3518,27 +3526,75 @@ async function generatePlaygroundDocumentation() {
         userId,
         task: "explain",
         language,
-        request:
-          "Create clear and useful documentation for this code in simple Hindi/Hinglish. Include: 1. Code overview, 2. Important functions and their purpose, 3. Parameters and return values where applicable, 4. Important variables, 5. How to use or run the code, 6. Example usage if possible, 7. Notes and limitations. Use clear headings and bullet points. Do not invent features. Do not modify or rewrite the original code.",
+        request: `
+You are MY HELLO AI Advanced Code Documentation Generator.
+
+Create complete and professional documentation for the supplied code in simple Hindi/Hinglish.
+
+Include all these 5 sections:
+
+1. COMPLETE CODE DOCUMENTATION
+- Code overview
+- Purpose of the code
+- Important variables
+- Functions and their responsibilities
+- How the code works
+- How to run or use it
+- Important notes and limitations
+
+2. AUTOMATIC JSDOC COMMENTS
+- Generate suitable JSDoc comments for JavaScript functions.
+- Include descriptions, parameters and return values.
+- If the language is not JavaScript, explain the equivalent documentation style instead.
+- Do not change the original source code.
+
+3. FUNCTION & PARAMETER DETAILS
+- Function names
+- Function purpose
+- Parameters and their types when identifiable
+- Return values
+- Important dependencies
+
+4. CODE USAGE EXAMPLES
+- Provide practical examples based on the actual code.
+- Explain how to use the functions.
+- Do not invent unavailable features.
+
+5. DOCUMENTATION SUMMARY
+- Explain the main purpose.
+- Mention possible improvements.
+- Mention limitations.
+
+Use clear headings and readable formatting.
+Do not execute the code.
+Do not invent functions, parameters or features.
+Do not rewrite the original source code.
+
+Original programming language: ${language}
+        `,
         code
       })
     });
 
     if (!data.success || !data.reply) {
-      throw new Error("Documentation response nahi mila.");
+      throw new Error(
+        "Documentation response nahi mila."
+      );
     }
 
-    explanation.textContent = data.reply;
-    explanation.style.display = "block";
+    output.textContent = data.reply;
+
+    results.style.display = "block";
 
     status.textContent =
-      "✅ Code documentation ready!";
+      "✅ Complete AI Code Documentation ready!";
 
   } catch (error) {
     status.textContent =
-      "❌ " + error.message;
+      "❌ Documentation failed: " + error.message;
   }
 }
+
 
 async function optimizePlaygroundCode() {
   const status = document.getElementById("playgroundStatus");
