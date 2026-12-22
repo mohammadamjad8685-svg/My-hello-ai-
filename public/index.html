@@ -4644,7 +4644,17 @@ if (componentsBar) {
 }
     const dependencyMatch =
       result.match(/dependencies[^\d]{0,30}(\d+)/i);
+const dependenciesBar = document.getElementById(
+  "architectureUltraDependenciesBar"
+);
 
+if (dependenciesBar) {
+  const dependencyCount = dependencyMatch
+    ? Math.min(100, Number(dependencyMatch[1]))
+    : 0;
+
+  dependenciesBar.style.width = dependencyCount + "%";
+}
     score.textContent = scoreMatch
   ? "AI-Estimated Quality Score: " +
     Math.min(100, Math.max(0, Number(scoreMatch[1]))) +
