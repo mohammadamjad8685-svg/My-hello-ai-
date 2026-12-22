@@ -4563,8 +4563,12 @@ if (scoreBar) {
       result.match(/dependencies[^\d]{0,30}(\d+)/i);
 
     score.textContent = scoreMatch
-      ? "AI-Estimated Quality Score: " + scoreMatch[1] + "/100"
-      : "Quality Score: See detailed report";
+  ? "AI-Estimated Quality Score: " +
+    Math.min(100, Math.max(0, Number(scoreMatch[1]))) +
+    "/100 (" +
+    Math.min(100, Math.max(0, Number(scoreMatch[1]))) +
+    "%)"
+  : "Quality Score: See detailed report";
 
     components.textContent = componentMatch
       ? "Detected Components: " + componentMatch[1]
