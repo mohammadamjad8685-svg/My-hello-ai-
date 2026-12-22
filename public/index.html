@@ -4363,7 +4363,13 @@ async function analyzePlaygroundArchitectureUltra() {
   }
 
   dashboard.style.display = "block";
+const dashboardStatus = document.getElementById(
+  "architectureUltraStatus"
+);
 
+if (dashboardStatus) {
+  dashboardStatus.textContent = "⏳ Analysis running...";
+}
   report.textContent =
     "🚀 AI Architecture Analyzer ULTRA\n\n" +
     "Analyzing your code. Please wait...";
