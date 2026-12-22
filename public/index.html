@@ -4189,7 +4189,27 @@ async function analyzePlaygroundArchitectureUltra() {
     report.textContent = result;
 
 renderArchitectureUltraDiagram(result);
+// AI ARCHITECTURE PATTERN DETECTION
 
+const patternSection = document.getElementById(
+  "architectureUltraPatterns"
+);
+
+const patternOutput = document.getElementById(
+  "architectureUltraPatternsOutput"
+);
+
+if (patternSection && patternOutput) {
+  const patternMatch = result.match(
+    /(?:4\.\s*)?ARCHITECTURE PATTERN DETECTION([\s\S]*?)(?=\n\s*(?:5\.|5\)|ARCHITECTURE QUALITY SCORE|AI-ESTIMATED ARCHITECTURE QUALITY SCORE))/i
+  );
+
+  patternSection.style.display = "block";
+
+  patternOutput.textContent = patternMatch
+    ? patternMatch[1].trim()
+    : "Pattern detection details are available in the complete architecture report.";
+}
     const scoreMatch =
       result.match(/(?:quality score|score)[^\d]{0,30}(\d{1,3})/i);
 
