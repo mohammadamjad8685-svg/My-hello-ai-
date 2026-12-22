@@ -4542,6 +4542,13 @@ if (scoreBar) {
     : 0;
 
   scoreBar.style.width = qualityScore + "%";
+  if (qualityScore < 40) {
+  scoreBar.style.background = "#ef4444";
+} else if (qualityScore < 70) {
+  scoreBar.style.background = "#f59e0b";
+} else {
+  scoreBar.style.background = "#22c55e";
+  }
 }
     const componentMatch =
       result.match(/(?:components|modules)[^\d]{0,30}(\d+)/i);
