@@ -4137,7 +4137,66 @@ async function analyzePlaygroundArchitectureUltra() {
     components.textContent = "Components: Unavailable";
     dependencies.textContent = "Dependencies: Unavailable";
   }
-      }  
+      }
+  function copyArchitectureUltraReport() {
+  const report = document.getElementById(
+    "architectureUltraReport"
+  );
+
+  if (!report || !report.textContent.trim()) {
+    alert("Pehle Architecture ULTRA analysis run karo.");
+    return;
+  }
+
+  navigator.clipboard.writeText(report.textContent)
+    .then(() => {
+      alert("✅ ULTRA Report copied successfully!");
+    })
+    .catch(error => {
+      console.error("Copy error:", error);
+      alert("❌ Copy failed. Please try again.");
+    });
+}
+
+
+function downloadArchitectureUltraReport(format) {
+  const report = document.getElementById(
+    "architectureUltraReport"
+  );
+
+  if (!report || !report.textContent.trim()) {
+    alert("Pehle Architecture ULTRA analysis run karo.");
+    return;
+  }
+
+  const content = report.textContent;
+
+  const extension = format === "md" ? "md" : "txt";
+
+  const mimeType = format === "md"
+    ? "text/markdown"
+    : "text/plain";
+
+  const blob = new Blob(
+    [content],
+    { type: mimeType }
+  );
+
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    "MY-HELLO-AI-Architecture-ULTRA-Report." +
+    extension;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
 async function optimizePlaygroundCode() {
   const status = document.getElementById("playgroundStatus");
   const explanation = document.getElementById("playgroundExplanation");
