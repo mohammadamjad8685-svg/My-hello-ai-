@@ -4545,6 +4545,9 @@ const progressBar = document.getElementById(
 
 if (progressText && progressBar) {
   progressBar.style.width = "0%";
+  if (progressPercent) {
+  progressPercent.textContent = "0%";
+  }
   progressBar.style.background = "#a78bfa";
 
   progressText.textContent =
