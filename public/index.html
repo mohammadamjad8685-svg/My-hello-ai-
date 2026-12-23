@@ -4617,7 +4617,9 @@ if (dashboardStatus) {
     report.textContent = result;
     if (progressText && progressBar) {
   progressBar.style.width = "100%";
-
+if (progressPercent) {
+  progressPercent.textContent = "100%";
+}
   progressText.textContent =
     "✅ Architecture analysis completed — 100%";
     }
