@@ -4643,6 +4643,11 @@ if (progressPercent) {
    if (dashboardStatus) {
   dashboardStatus.style.color = "#22c55e";
    } 
+    if (runButton) {
+  runButton.disabled = false;
+  runButton.textContent =
+    "🚀 Run Architecture Analyzer ULTRA";
+    }
     // AI AUTOMATIC ARCHITECTURE DOCUMENTATION
 
 const documentationSection = document.getElementById(
