@@ -4879,7 +4879,10 @@ if (durationElement) {
   durationElement.textContent =
     "⏱️ Analysis Duration: " + durationText;
 }
-    dependencies.textContent = dependencyMatch
+
+}
+
+dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
 
