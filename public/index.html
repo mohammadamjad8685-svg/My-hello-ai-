@@ -4521,6 +4521,20 @@ async function analyzePlaygroundArchitectureUltra() {
   }
 
   dashboard.style.display = "block";
+  const progressText = document.getElementById(
+  "architectureUltraProgressText"
+);
+
+const progressBar = document.getElementById(
+  "architectureUltraProgressBar"
+);
+
+if (progressText && progressBar) {
+  progressText.textContent =
+    "⏳ Architecture analysis is running...";
+
+  progressBar.style.width = "10%";
+}
 const dashboardStatus = document.getElementById(
   "architectureUltraStatus"
 );
