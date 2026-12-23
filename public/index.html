@@ -4852,7 +4852,8 @@ if (timestamp) {
     "🕒 Last analysis: " +
     new Date().toLocaleString();
 }
-    const analysisEndTime = Date.now();
+  
+const analysisEndTime = Date.now();
 
 const durationElement = document.getElementById(
   "architectureUltraDuration"
@@ -4860,28 +4861,24 @@ const durationElement = document.getElementById(
 
 if (durationElement) {
   const durationSeconds =
-  (analysisEndTime - analysisStartTime) / 1000;
+    (analysisEndTime - analysisStartTime) / 1000;
 
-let durationText = "";
+  let durationText = "";
 
-if (durationSeconds < 60) {
-  durationText =
-    durationSeconds.toFixed(2) + " seconds";
-} else {
-  const minutes = Math.floor(durationSeconds / 60);
-  const seconds = (durationSeconds % 60).toFixed(2);
+  if (durationSeconds < 60) {
+    durationText =
+      durationSeconds.toFixed(2) + " seconds";
+  } else {
+    const minutes = Math.floor(durationSeconds / 60);
+    const seconds = (durationSeconds % 60).toFixed(2);
 
-  durationText =
-    minutes + " minutes " + seconds + " seconds";
-}
+    durationText =
+      minutes + " minutes " + seconds + " seconds";
+  }
 
-if (durationElement) {
   durationElement.textContent =
     "⏱️ Analysis Duration: " + durationText;
 }
-
-}
-
 dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
