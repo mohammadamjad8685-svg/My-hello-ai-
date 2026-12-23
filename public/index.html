@@ -2808,12 +2808,11 @@ async function exportConversationPDF(conversationId) {
       printWindow.print();
     };
 
-  } catch (error) {
+    } catch (error) {
     printWindow.close();
     alert("❌ PDF Export failed: " + error.message);
   }
-      }
-          
+}
   
 // ---------------- SHARE CONVERSATION ----------------
 
