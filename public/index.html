@@ -4892,42 +4892,45 @@ if (durationElement) {
 await analyzeArchitectureUltraMultiFiles();
     console.log("Architecture ULTRA analysis:", result);
 
+  
   } catch (error) {
     console.error("Architecture ULTRA error:", error);
 
     report.textContent =
-      if (dashboardStatus) {
-  dashboardStatus.textContent = "❌ Analysis failed";
-    }
-    if (dashboardStatus) {
-  dashboardStatus.style.color = "#ef4444";
-    }
-    if (runButton) {
-  runButton.disabled = false;
-runButton.style.opacity = "1";
-runButton.style.cursor = "pointer";
-  runButton.textContent =
-    "🚀 Run Architecture Analyzer ULTRA";
-    }
-    if (progressText && progressBar) {
-  progressBar.style.width = "100%";
- if (progressPercent) {
-  progressPercent.textContent = "Failed";
-  progressPercent.style.color = "#ef4444";
- }     
-  progressBar.style.background = "#ef4444";
-
-  progressText.textContent =
-    "❌ Architecture analysis failed.";
-    }
       "❌ Architecture analysis failed.\n\n" +
-      (error.message || error);
+      (error.message || String(error));
+
+    if (dashboardStatus) {
+      dashboardStatus.textContent = "❌ Analysis failed";
+      dashboardStatus.style.color = "#ef4444";
+    }
+
+    if (runButton) {
+      runButton.disabled = false;
+      runButton.style.opacity = "1";
+      runButton.style.cursor = "pointer";
+      runButton.textContent =
+        "🚀 Run Architecture Analyzer ULTRA";
+    }
+
+    if (progressText && progressBar) {
+      progressBar.style.width = "100%";
+      progressBar.style.background = "#ef4444";
+
+      if (progressPercent) {
+        progressPercent.textContent = "Failed";
+        progressPercent.style.color = "#ef4444";
+      }
+
+      progressText.textContent =
+        "❌ Architecture analysis failed.";
+    }
 
     score.textContent = "Quality Score: Failed";
     components.textContent = "Components: Unavailable";
     dependencies.textContent = "Dependencies: Unavailable";
-  }
       }
+  
   async function analyzeArchitectureUltraMultiFiles() {
   const section = document.getElementById(
     "architectureUltraMultiFile"
