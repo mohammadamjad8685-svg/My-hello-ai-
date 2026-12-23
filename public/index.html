@@ -4531,7 +4531,14 @@ async function analyzePlaygroundArchitectureUltra() {
     alert("Pehle Playground mein code likho.");
     return;
   }
+const runButton = document.getElementById(
+  "architectureUltraRunButton"
+);
 
+if (runButton) {
+  runButton.disabled = true;
+  runButton.textContent = "⏳ Analyzing Architecture...";
+}
   dashboard.style.display = "block";
   const progressText = document.getElementById(
   "architectureUltraProgressText"
