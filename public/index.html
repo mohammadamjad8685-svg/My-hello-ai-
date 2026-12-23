@@ -4537,6 +4537,8 @@ const runButton = document.getElementById(
 
 if (runButton) {
   runButton.disabled = true;
+  runButton.style.opacity = "0.7";
+runButton.style.cursor = "wait";
   runButton.textContent = "⏳ Analyzing Architecture...";
 }
   dashboard.style.display = "block";
