@@ -4926,12 +4926,13 @@ await analyzeArchitectureUltraMultiFiles();
         "❌ Architecture analysis failed.";
     }
 
-    score.textContent = "Quality Score: Failed";
+        score.textContent = "Quality Score: Failed";
     components.textContent = "Components: Unavailable";
     dependencies.textContent = "Dependencies: Unavailable";
-      }
-  
-  async function analyzeArchitectureUltraMultiFiles() {
+  }
+}
+
+async function analyzeArchitectureUltraMultiFiles() {
   const section = document.getElementById(
     "architectureUltraMultiFile"
   );
