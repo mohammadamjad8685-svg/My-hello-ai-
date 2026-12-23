@@ -4530,10 +4530,15 @@ const progressBar = document.getElementById(
 );
 
 if (progressText && progressBar) {
-  progressText.textContent =
-    "⏳ Architecture analysis is running...";
+  progressBar.style.width = "0%";
+  progressBar.style.background = "#a78bfa";
 
-  progressBar.style.width = "10%";
+  progressText.textContent =
+    "⏳ Starting architecture analysis...";
+
+  setTimeout(() => {
+    progressBar.style.width = "10%";
+  }, 100);
 }
 const dashboardStatus = document.getElementById(
   "architectureUltraStatus"
