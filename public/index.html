@@ -4570,6 +4570,9 @@ const dashboardStatus = document.getElementById(
 if (dashboardStatus) {
   dashboardStatus.textContent = "⏳ Analysis running...";
 }
+  if (dashboardStatus) {
+  dashboardStatus.style.color = "#a78bfa";
+  }
   report.textContent =
     "🚀 AI Architecture Analyzer ULTRA\n\n" +
     "Analyzing your code. Please wait...";
