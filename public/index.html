@@ -4899,6 +4899,12 @@ await analyzeArchitectureUltraMultiFiles();
     if (dashboardStatus) {
   dashboardStatus.style.color = "#ef4444";
     }
+    if (runButton) {
+  runButton.disabled = false;
+
+  runButton.textContent =
+    "🚀 Run Architecture Analyzer ULTRA";
+    }
     if (progressText && progressBar) {
   progressBar.style.width = "100%";
  if (progressPercent) {
