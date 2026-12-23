@@ -4555,6 +4555,9 @@ if (progressText && progressBar) {
 
   setTimeout(() => {
     progressBar.style.width = "10%";
+    if (progressPercent) {
+  progressPercent.textContent = "10%";
+    }
   }, 100);
 }
 const dashboardStatus = document.getElementById(
