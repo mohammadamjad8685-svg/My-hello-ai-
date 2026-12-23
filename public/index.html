@@ -4750,12 +4750,24 @@ const durationElement = document.getElementById(
 
 if (durationElement) {
   const durationSeconds =
-    (analysisEndTime - analysisStartTime) / 1000;
+  (analysisEndTime - analysisStartTime) / 1000;
 
+let durationText = "";
+
+if (durationSeconds < 60) {
+  durationText =
+    durationSeconds.toFixed(2) + " seconds";
+} else {
+  const minutes = Math.floor(durationSeconds / 60);
+  const seconds = (durationSeconds % 60).toFixed(2);
+
+  durationText =
+    minutes + " minutes " + seconds + " seconds";
+}
+
+if (durationElement) {
   durationElement.textContent =
-    "⏱️ Analysis Duration: " +
-    durationSeconds.toFixed(2) +
-    " seconds";
+    "⏱️ Analysis Duration: " + durationText;
 }
     dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
