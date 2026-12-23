@@ -4876,6 +4876,10 @@ await analyzeArchitectureUltraMultiFiles();
     }
     if (progressText && progressBar) {
   progressBar.style.width = "100%";
+ if (progressPercent) {
+  progressPercent.textContent = "Failed";
+  progressPercent.style.color = "#ef4444";
+ }     
   progressBar.style.background = "#ef4444";
 
   progressText.textContent =
