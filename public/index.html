@@ -2797,26 +2797,6 @@ async function exportConversationPDF(conversationId) {
         <h1>MY HELLO AI</h1>
         <div class="subtitle">Conversation Export • Created by Amjad</div>
         ${messageHTML}
-        <script>
-window.addEventListener("error", function(event) {
-  alert(
-    "MY HELLO AI JavaScript Error:\n\n" +
-    event.message +
-    "\nLine: " +
-    event.lineno
-  );
-});
-
-window.addEventListener(
-  "unhandledrejection",
-  function(event) {
-    alert(
-      "MY HELLO AI Promise Error:\n\n" +
-      (event.reason?.message || event.reason)
-    );
-  }
-);
-</script>
       </body>
       </html>
     `);
