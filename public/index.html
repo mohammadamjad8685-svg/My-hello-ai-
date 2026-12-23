@@ -4545,18 +4545,21 @@ const progressBar = document.getElementById(
 
 if (progressText && progressBar) {
   progressBar.style.width = "0%";
-  if (progressPercent) {
-  progressPercent.textContent = "0%";
-  }
   progressBar.style.background = "#a78bfa";
 
   progressText.textContent =
     "⏳ Starting architecture analysis...";
 
+  if (progressPercent) {
+    progressPercent.textContent = "0%";
+    progressPercent.style.color = "#a78bfa";
+  }
+
   setTimeout(() => {
     progressBar.style.width = "10%";
+
     if (progressPercent) {
-  progressPercent.textContent = "10%";
+      progressPercent.textContent = "10%";
     }
   }, 100);
 }
