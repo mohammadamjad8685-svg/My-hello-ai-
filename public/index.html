@@ -4883,6 +4883,9 @@ await analyzeArchitectureUltraMultiFiles();
       if (dashboardStatus) {
   dashboardStatus.textContent = "❌ Analysis failed";
     }
+    if (dashboardStatus) {
+  dashboardStatus.style.color = "#ef4444";
+    }
     if (progressText && progressBar) {
   progressBar.style.width = "100%";
  if (progressPercent) {
