@@ -4590,6 +4590,12 @@ if (dashboardStatus) {
       "No architecture report received.";
 
     report.textContent = result;
+    if (progressText && progressBar) {
+  progressBar.style.width = "100%";
+
+  progressText.textContent =
+    "✅ Architecture analysis completed — 100%";
+    }
     if (dashboardStatus) {
   dashboardStatus.textContent = "✅ Analysis completed";
     }
