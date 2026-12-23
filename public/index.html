@@ -4647,6 +4647,8 @@ if (progressPercent) {
    } 
     if (runButton) {
   runButton.disabled = false;
+ runButton.style.opacity = "1";
+runButton.style.cursor = "pointer";     
   runButton.textContent =
     "🚀 Run Architecture Analyzer ULTRA";
     }
@@ -4903,7 +4905,8 @@ await analyzeArchitectureUltraMultiFiles();
     }
     if (runButton) {
   runButton.disabled = false;
-
+runButton.style.opacity = "1";
+runButton.style.cursor = "pointer";
   runButton.textContent =
     "🚀 Run Architecture Analyzer ULTRA";
     }
