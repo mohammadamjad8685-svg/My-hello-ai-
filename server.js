@@ -2679,7 +2679,7 @@ app.use((error, req, res, next) => {
     error: "Server mein problem aayi. Dobara try karein."
   });
 });
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(
     "MY HELLO AI Advanced server running on " + PORT
   );
