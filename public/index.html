@@ -4714,15 +4714,13 @@ const documentationOutput = document.getElementById(
 );
 
 if (documentationSection && documentationOutput) {
-  const documentationMatch = result.match(
-    /(?:8\.\s*)?AUTOMATIC ARCHITECTURE DOCUMENTATION([\s\S]*?)(?=\n\s*(?:9\.|9\)|MERMAID FLOWCHART CODE|10\.|FINAL ARCHITECTURE SUMMARY))/i
-  );
+  const documentationText =
+    extractArchitectureUltraSection(result, 8);
 
   documentationSection.style.display = "block";
 
-  documentationOutput.textContent = documentationMatch
-    ? documentationMatch[1].trim()
-    : "Architecture documentation is available in the complete report.";
+  documentationOutput.textContent = documentationText ||
+    "Architecture documentation is available in the complete report.";
 }
 // AI ARCHITECTURE IMPROVEMENT SUGGESTIONS
 
