@@ -4503,6 +4503,45 @@ IMPORTANT:
       "❌ Architecture analysis failed: " + error.message;
   }
   }
+  function extractArchitectureUltraSection(reportText, sectionNumber) {
+  const lines = String(reportText || "").split(/\r?\n/);
+
+  let startIndex = -1;
+  let endIndex = lines.length;
+
+  for (let i = 0; i < lines.length; i++) {
+    const cleanLine = lines[i]
+      .trim()
+      .replace(/^#{1,6}\s*/, "")
+      .replace(/\*\*/g, "")
+      .trim();
+
+    const headingMatch = cleanLine.match(
+      /^(\d{1,2})[.)]\s+/
+    );
+
+    if (!headingMatch) continue;
+
+    const currentNumber = Number(headingMatch[1]);
+
+    if (currentNumber === sectionNumber) {
+      startIndex = i + 1;
+      continue;
+    }
+
+    if (startIndex !== -1 && currentNumber > sectionNumber) {
+      endIndex = i;
+      break;
+    }
+  }
+
+  if (startIndex === -1) return "";
+
+  return lines
+    .slice(startIndex, endIndex)
+    .join("\n")
+    .trim();
+  }
 async function analyzePlaygroundArchitectureUltra() {
   const analysisStartTime = Date.now();
   const editor =
