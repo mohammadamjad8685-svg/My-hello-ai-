@@ -4745,7 +4745,7 @@ if (patternSection && patternOutput) {
     : "Pattern detection details are available in the complete architecture report.";
 }
     const scoreMatch =
-      result.match(/(?:quality score|score)[^\d]{0,30}(\d{1,3})/i);
+  result.match(/QUALITY SCORE:\s*(\d{1,3})\s*\/\s*100/i);
 const scoreBar = document.getElementById(
   "architectureUltraScoreBar"
 );
