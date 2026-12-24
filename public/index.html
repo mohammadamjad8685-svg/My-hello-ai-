@@ -4773,15 +4773,13 @@ const patternOutput = document.getElementById(
 );
 
 if (patternSection && patternOutput) {
-  const patternMatch = result.match(
-    /(?:4\.\s*)?ARCHITECTURE PATTERN DETECTION([\s\S]*?)(?=\n\s*(?:5\.|5\)|ARCHITECTURE QUALITY SCORE|AI-ESTIMATED ARCHITECTURE QUALITY SCORE))/i
-  );
+  const patternText =
+    extractArchitectureUltraSection(result, 4);
 
   patternSection.style.display = "block";
 
-  patternOutput.textContent = patternMatch
-    ? patternMatch[1].trim()
-    : "Pattern detection details are available in the complete architecture report.";
+  patternOutput.textContent = patternText ||
+    "Pattern detection details are available in the complete report.";
 }
     const scoreMatch =
   result.match(/QUALITY SCORE:\s*(\d{1,3})\s*\/\s*100/i);
