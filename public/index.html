@@ -313,10 +313,13 @@ footer {
   window.addEventListener("load", function () {
     if (typeof mermaid !== "undefined") {
       mermaid.initialize({
-        startOnLoad: false,
-        theme: "dark",
-        securityLevel: "strict"
-      });
+  startOnLoad: false,
+  theme: "dark",
+  securityLevel: "strict",
+  flowchart: {
+    htmlLabels: false
+  }
+});
 
       console.log("✅ Mermaid diagram library loaded.");
     }
