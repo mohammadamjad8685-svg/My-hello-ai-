@@ -4610,19 +4610,25 @@ if (dashboardStatus) {
           "2. COMPONENT AND MODULE DETECTION\n" +
           "3. DEPENDENCY ANALYSIS\n" +
           "4. ARCHITECTURE PATTERN DETECTION\n" +
-          "5. AI-ESTIMATED ARCHITECTURE QUALITY SCORE (0-100) WITH REASONS\n" +
+                    "5. AI-ESTIMATED ARCHITECTURE QUALITY SCORE\n" +
+          "Give one numeric score from 0 to 100. Explain the reasons.\n" +
+          "Write the score EXACTLY like this: QUALITY SCORE: 75/100\n\n" +
+
           "6. ARCHITECTURE RISK DETECTOR\n" +
           "7. ARCHITECTURE IMPROVEMENT SUGGESTIONS\n" +
           "8. AUTOMATIC ARCHITECTURE DOCUMENTATION\n" +
           "9. MERMAID FLOWCHART CODE\n" +
           "10. FINAL ARCHITECTURE SUMMARY\n\n" +
 
-          "Important: Analyze only the supplied code. " +
-          "Do not invent files, dependencies, components or metrics. " +
+          "Also provide these exact metrics on separate lines:\n" +
+          "DETECTED COMPONENTS: [actual number]\n" +
+          "DETECTED DEPENDENCIES: [actual number]\n\n" +
+
+          "Count only components and dependencies actually found " +
+          "in the supplied code. Do not invent numbers. " +
+          "If a count cannot be determined, write UNKNOWN. " +
           "Clearly label estimates and mention limitations. " +
           "Keep Mermaid diagram code inside a fenced mermaid code block."
-      })
-    });
 
     const result =
       response.reply ||
