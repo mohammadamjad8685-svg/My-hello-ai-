@@ -4733,15 +4733,13 @@ const improvementOutput = document.getElementById(
 );
 
 if (improvementSection && improvementOutput) {
-  const improvementMatch = result.match(
-    /(?:7\.\s*)?ARCHITECTURE IMPROVEMENT SUGGESTIONS([\s\S]*?)(?=\n\s*(?:8\.|8\)|AUTOMATIC ARCHITECTURE DOCUMENTATION|9\.|MERMAID FLOWCHART CODE))/i
-  );
+  const improvementText =
+    extractArchitectureUltraSection(result, 7);
 
   improvementSection.style.display = "block";
 
-  improvementOutput.textContent = improvementMatch
-    ? improvementMatch[1].trim()
-    : "Improvement suggestions are available in the complete architecture report.";
+  improvementOutput.textContent = improvementText ||
+    "Improvement suggestions are available in the complete architecture report.";
 }
 renderArchitectureUltraDiagram(result);
     // AI ARCHITECTURE RISK DETECTION
