@@ -4753,15 +4753,13 @@ const riskOutput = document.getElementById(
 );
 
 if (riskSection && riskOutput) {
-  const riskMatch = result.match(
-    /(?:6\.\s*)?ARCHITECTURE RISK DETECTOR([\s\S]*?)(?=\n\s*(?:7\.|7\)|ARCHITECTURE IMPROVEMENT SUGGESTIONS|AUTOMATIC ARCHITECTURE DOCUMENTATION))/i
-  );
+  const riskText =
+    extractArchitectureUltraSection(result, 6);
 
   riskSection.style.display = "block";
 
-  riskOutput.textContent = riskMatch
-    ? riskMatch[1].trim()
-    : "Risk details are available in the complete architecture report.";
+  riskOutput.textContent = riskText ||
+    "Risk details are available in the complete report.";
 }
     await renderArchitectureUltraDependencyGraph(result);
 // AI ARCHITECTURE PATTERN DETECTION
