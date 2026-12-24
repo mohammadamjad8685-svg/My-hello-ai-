@@ -4884,12 +4884,7 @@ dependencies.textContent = dependencyMatch
       ? "Detected Dependencies: " + dependencyMatch[1]
       : "Dependencies: See detailed report";
 
-    if (typeof addExplanation === "function") {
-      addExplanation(
-        "AI Architecture Analyzer ULTRA",
-        result
-      );
-    }
+    
 await analyzeArchitectureUltraMultiFiles();
     console.log("Architecture ULTRA analysis:", result);
 
