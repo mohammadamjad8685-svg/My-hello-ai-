@@ -4790,7 +4790,7 @@ if (scoreExplanation) {
 }
 }
     const componentMatch =
-      result.match(/(?:components|modules)[^\d]{0,30}(\d+)/i);
+  result.match(/DETECTED COMPONENTS:\s*(\d+)/i);
 const componentsBar = document.getElementById(
   "architectureUltraComponentsBar"
 );
