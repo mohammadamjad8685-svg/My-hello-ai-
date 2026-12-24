@@ -4803,7 +4803,7 @@ if (componentsBar) {
   componentsBar.style.width = componentCount + "%";
 }
     const dependencyMatch =
-      result.match(/dependencies[^\d]{0,30}(\d+)/i);
+  result.match(/DETECTED DEPENDENCIES:\s*(\d+)/i);
 const dependenciesBar = document.getElementById(
   "architectureUltraDependenciesBar"
 );
