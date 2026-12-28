@@ -5783,6 +5783,7 @@ async function runPlaygroundTests() {
   document.body.appendChild(iframe);
 }
   
+
 function runPlaygroundCode() {
   const language =
     document.getElementById("playgroundLanguage").value;
@@ -5793,20 +5794,112 @@ function runPlaygroundCode() {
 
   const preview = document.getElementById("playgroundPreview");
   const status = document.getElementById("playgroundStatus");
+  const consoleOutput =
+    document.getElementById("playgroundConsoleOutput");
 
   if (!code.trim()) {
     status.textContent = "Pehle code likho.";
     return;
   }
 
+  // Console ko reset karo
+  consoleOutput.textContent = "▶ Code execution started...\n";
+
+  // Purana listener remove karo
+  if (preview.__consoleListener) {
+    window.removeEventListener(
+      "message",
+      preview.__consoleListener
+    );
+  }
+
+  // Iframe se console messages receive karo
+  preview.__consoleListener = function(event) {
+    if (event.source !== preview.contentWindow) return;
+
+    const data = event.data;
+
+    if (!data || data.myHelloConsole !== true) return;
+
+    if (data.type === "clear") {
+      consoleOutput.textContent = "";
+      return;
+    }
+
+    const labels = {
+      log: "LOG",
+      info: "INFO",
+      warn: "WARNING",
+      error: "ERROR"
+    };
+
+    const label = labels[data.type] || "LOG";
+
+    consoleOutput.textContent +=
+      "[" + label + "] " + data.message + "\n";
+  };
+
+  window.addEventListener(
+    "message",
+    preview.__consoleListener
+  );
+
+  // Iframe ke andar console capture system
+  const helperScript =
+    '<script>' +
+    '(function(){' +
+      'function send(type,args){' +
+        'var message = Array.prototype.map.call(args,function(item){' +
+          'if(typeof item === "string") return item;' +
+          'try {' +
+            'var result = JSON.stringify(item);' +
+            'return result === undefined ? String(item) : result;' +
+          '} catch(e) {' +
+            'return String(item);' +
+          '}' +
+        '}).join(" ");' +
+        'window.parent.postMessage({' +
+          'myHelloConsole:true,type:type,message:message' +
+        '},"*");' +
+      '}' +
+      '["log","info","warn","error"].forEach(function(type){' +
+        'var original = console[type].bind(console);' +
+        'console[type] = function(){' +
+          'send(type,arguments);' +
+          'original.apply(null,arguments);' +
+        '};' +
+      '});' +
+      'window.addEventListener("error",function(event){' +
+        'send("error",["Runtime Error: " + event.message]);' +
+      '});' +
+      'window.addEventListener("unhandledrejection",function(event){' +
+        'send("error",["Unhandled Promise Rejection:",event.reason]);' +
+      '});' +
+    '})();' +
+    '</scr' + 'ipt>';
+
   if (language === "html") {
-    preview.srcdoc = code;
+
+    let html = code;
+
+    if (/<\/head\s*>/i.test(html)) {
+      html = html.replace(
+        /<\/head\s*>/i,
+        helperScript + "</head>"
+      );
+    } else {
+      html = helperScript + html;
+    }
+
+    preview.srcdoc = html;
 
   } else if (language === "css") {
+
     preview.srcdoc = `
       <!DOCTYPE html>
       <html>
       <head>
+        ${helperScript}
         <style>${code}</style>
       </head>
       <body>
@@ -5818,16 +5911,21 @@ function runPlaygroundCode() {
     `;
 
   } else if (language === "javascript") {
+
     preview.srcdoc = `
       <!DOCTYPE html>
       <html>
       <body>
         <h3>JavaScript Preview</h3>
         <div id="result">JavaScript running...</div>
+
+        ${helperScript}
+
         <script>
           try {
             ${code}
           } catch (error) {
+            console.error(error);
             document.getElementById("result").textContent =
               "Error: " + error.message;
           }
@@ -5839,6 +5937,7 @@ function runPlaygroundCode() {
 
   status.textContent = "✅ Code preview updated!";
 }
+  
 
 async function analyzePlaygroundCoverage() {
   const status =
