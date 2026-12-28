@@ -5949,6 +5949,59 @@ function runPlaygroundCode() {
 }
   
 
+function stopPlaygroundCode() {
+  const preview =
+    document.getElementById("playgroundPreview");
+
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const consoleOutput =
+    document.getElementById("playgroundConsoleOutput");
+
+  // Reload iframe to stop its current preview
+  preview.srcdoc = "";
+
+  if (preview.__consoleListener) {
+    window.removeEventListener(
+      "message",
+      preview.__consoleListener
+    );
+    preview.__consoleListener = null;
+  }
+
+  consoleOutput.textContent +=
+    "\n⏹️ Preview stopped.";
+
+  status.textContent = "⏹️ Preview stopped!";
+}
+
+function resetPlaygroundPreview() {
+  const preview =
+    document.getElementById("playgroundPreview");
+
+  const status =
+    document.getElementById("playgroundStatus");
+
+  const consoleOutput =
+    document.getElementById("playgroundConsoleOutput");
+
+  preview.srcdoc = "";
+
+  if (preview.__consoleListener) {
+    window.removeEventListener(
+      "message",
+      preview.__consoleListener
+    );
+    preview.__consoleListener = null;
+  }
+
+  consoleOutput.textContent = "Console is ready...";
+
+  status.textContent =
+    "🔄 Preview reset! Your editor code is safe.";
+}
+  
 async function analyzePlaygroundCoverage() {
   const status =
     document.getElementById("playgroundStatus");
