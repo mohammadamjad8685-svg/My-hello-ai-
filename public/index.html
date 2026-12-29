@@ -7285,6 +7285,56 @@ async function importPlaygroundBackup() {
 
 let multiFileCodeEditor = null;
 let playgroundCodeEditor = null;
+  
+function showPlaygroundSuggestions() {
+  const status =
+    document.getElementById("playgroundStatus");
+
+  if (!playgroundCodeEditor) {
+    status.textContent = "❌ Code editor ready nahi hai.";
+    return;
+  }
+
+  if (
+    typeof CodeMirror === "undefined" ||
+    typeof CodeMirror.showHint !== "function"
+  ) {
+    status.textContent =
+      "❌ Suggestions library load nahi hui.";
+    return;
+  }
+
+  const language =
+    document.getElementById("playgroundLanguage").value;
+
+  let hintFunction;
+
+  if (language === "html") {
+    hintFunction = CodeMirror.hint.html;
+  } else if (language === "css") {
+    hintFunction = CodeMirror.hint.css;
+  } else {
+    hintFunction = CodeMirror.hint.javascript;
+  }
+
+  if (typeof hintFunction !== "function") {
+    status.textContent =
+      "❌ Is language ke suggestions available nahi hain.";
+    return;
+  }
+
+  CodeMirror.showHint(
+    playgroundCodeEditor,
+    hintFunction,
+    {
+      completeSingle: false
+    }
+  );
+
+  status.textContent =
+    "💡 Code suggestions opened!";
+}
+  
 function initializePlaygroundCodeEditor() {
   const textarea = document.getElementById("playgroundCode");
   const languageSelect = document.getElementById("playgroundLanguage");
